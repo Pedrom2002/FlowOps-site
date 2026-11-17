@@ -663,15 +663,49 @@ function initProblems() {
 }
 
 initReveal();
-// 5. Compromissos: quando a folha aparece, as cláusulas recebem o visto uma a uma (tempos no CSS). Corre uma vez.
+// 5. Compromissos: cada cláusula é um botão que mostra a sua cena ilustrada (CommitmentScene.astro). Funciona
+// também sem movimento (troca a cena sem animação). Com movimento, quando a folha aparece, as cláusulas recebem o
+// visto uma a uma e as assinaturas desenham-se (tempos no CSS, classe .is-on), e a cena escolhida anima uma vez
+// (.is-play), tal como sempre que se escolhe outra cláusula.
 function initCommit() {
   const doc = document.querySelector<HTMLElement>('[data-cm]');
-  if (!doc || !motion) return;
+  if (!doc) return;
+  const items = [...doc.querySelectorAll<HTMLElement>('[data-cm-item]')];
+  const parts = items.map((item) => ({
+    item,
+    btn: item.querySelector<HTMLButtonElement>('[data-cm-btn]'),
+    scene: item.querySelector<HTMLElement>('[data-cm-scene]'),
+  }));
+  let seen = false;
+
+  const playScene = (scene: HTMLElement | null) => {
+    if (!motion || !scene) return;
+    scene.classList.remove('is-play');
+    void scene.offsetWidth;
+    scene.classList.add('is-play');
+  };
+
+  const select = (i: number) => {
+    parts.forEach(({ item, btn, scene }, n) => {
+      const on = n === i;
+      item.classList.toggle('is-sel', on);
+      btn?.setAttribute('aria-pressed', String(on));
+      if (scene) scene.hidden = !on;
+      if (!on) scene?.classList.remove('is-play');
+    });
+    if (seen) playScene(parts[i]?.scene ?? null);
+  };
+
+  parts.forEach(({ btn }, n) => btn?.addEventListener('click', () => select(n)));
+
+  if (!motion) return;
   const io = new IntersectionObserver(
     ([entry]) => {
       if (!entry?.isIntersecting) return;
       io.disconnect();
+      seen = true;
       doc.classList.add('is-on');
+      playScene(parts.find((p) => p.item.classList.contains('is-sel'))?.scene ?? null);
     },
     { threshold: 0.25 },
   );

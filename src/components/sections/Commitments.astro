@@ -2,10 +2,16 @@
 import SectionHead from '../ui/SectionHead.astro';
 import Icon from '../ui/Icon.astro';
 import BrandF from '../ui/BrandF.astro';
-import { getSection, getOrdered } from '../../lib/site';
+import CommitmentScene from '../mockups/CommitmentScene.astro';
+import { brand, getSection, getOrdered } from '../../lib/site';
 
 const head = await getSection('commitments');
 const items = await getOrdered('commitments');
+// Linha de assinatura: rabiscos genéricos (não são as assinaturas reais), com os nomes dos titulares.
+const squiggles = [
+  'M4 26c10-18 18-22 20-14s-8 16-2 13 12-18 17-15-3 13 4 12 10-11 15-9-2 9 5 8 14-8 22-6',
+  'M4 22c6-12 12-14 13-8s-5 11 0 10 9-14 15-12-1 10 4 10 8-8 13-7 0 7 6 6 12-5 25-4',
+];
 ---
 <section class="section cm-section" id="compromissos" aria-labelledby="compromissos-title">
   <div class="container-site cm-wrap">
@@ -14,28 +20,43 @@ const items = await getOrdered('commitments');
     </div>
     <p class="cm-more">Quer ver como fica numa proposta real? <a href="#contacto" class="tap inline-flex items-center">Falar connosco<Icon name="arrow" class="size-4" /></a></p>
 
-    <!-- Os compromissos como um documento: cláusulas numeradas (2 × 2 no computador, para caber num ecrã).
-         Com movimento, quando a folha aparece, cada cláusula recebe o visto, uma de cada vez
-         (ver initCommit em scripts/motion.ts). -->
+    <!-- Os compromissos como um documento. Cada cláusula é um botão que mostra, numa cena ilustrada, o
+         compromisso a ser cumprido: no computador, a cena fica à direita da lista; no telemóvel, abre por baixo
+         da cláusula. Com movimento, quando a folha aparece, cada cláusula recebe o visto e a primeira cena
+         anima uma vez (ver initCommit em scripts/motion.ts). -->
     <article class="cm-doc" aria-labelledby="cm-doc-title" data-cm>
       <header class="cm-head">
-        <span class="cm-brand"><BrandF class="cm-logo" />FlowOps</span>
+        <span class="cm-brand"><BrandF class="cm-logo" />{brand.name}</span>
         <h3 id="cm-doc-title" class="cm-title">Compromisso de serviço</h3>
         <span class="cm-ref">Incluído em todas as propostas</span>
       </header>
-      <ol class="cm-list">
-        {items.map(({ data }, i) => (
-          <li class="cm-item" style={`--i:${i}`}>
-            <span class="cm-num" aria-hidden="true">{i + 1}.</span>
-            <div class="cm-body">
-              <h4>{data.title}</h4>
-              <p>{data.text}</p>
-              {data.practice && <p class="cm-practice"><Icon name={data.icon} class="size-[1.05em] shrink-0" /><span><b>Na prática:</b> {data.practice}</span></p>}
-            </div>
-            <span class="cm-tick" aria-hidden="true"><Icon name="ok" class="size-[0.95rem]" strokeWidth={2.8} /></span>
-          </li>
+      <div class="cm-grid">
+        <ol class="cm-list">
+          {items.map(({ data }, i) => (
+            <li class:list={['cm-item', i === 0 && 'is-sel']} style={`--i:${i}`} data-cm-item>
+              <div class="cm-clause">
+                <span class="cm-num" aria-hidden="true">{i + 1}.</span>
+                <div class="cm-body">
+                  <h4><button type="button" class="cm-btn" aria-pressed={i === 0 ? 'true' : 'false'} data-cm-btn>{data.title}</button></h4>
+                  <p>{data.text}</p>
+                  {data.practice && <p class="cm-practice"><Icon name={data.icon} class="size-[1.05em] shrink-0" /><span><b>Na prática:</b> {data.practice}</span></p>}
+                </div>
+                <span class="cm-tick" aria-hidden="true"><Icon name="ok" class="size-[0.95rem]" strokeWidth={2.8} /></span>
+              </div>
+              <div class="cm-scene" hidden={i !== 0} data-cm-scene><CommitmentScene n={i} /></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <footer class="cm-sign">
+        <span class="cm-sign-l">Assinado por</span>
+        {brand.owners.map((o, i) => (
+          <span class="cm-signer" style={`--i:${i}`}>
+            <svg viewBox="0 0 130 34" aria-hidden="true"><path pathLength="1" d={squiggles[i % squiggles.length]} /></svg>
+            <span>{o.name}</span>
+          </span>
         ))}
-      </ol>
+      </footer>
     </article>
   </div>
 </section>

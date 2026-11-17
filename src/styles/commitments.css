@@ -1,11 +1,13 @@
 /* Secção "O que pode esperar de nós": os compromissos como um documento de garantia (cláusulas numeradas).
-   No computador, as cláusulas ficam em 2 × 2 para a folha caber num ecrã.
-   Com movimento, quando a folha aparece (.is-on, ver initCommit em scripts/motion.ts), cada cláusula recebe
-   o visto, uma de cada vez. Sem movimento, fica tudo no estado final. */
+   Cada cláusula é um botão que mostra a sua cena ilustrada (CommitmentScene.astro): no computador à direita da
+   lista (a cena fica posicionada em relação a .cm-grid), no telemóvel por baixo da cláusula.
+   Com movimento, quando a folha aparece (.is-on, ver initCommit em scripts/motion.ts), cada cláusula recebe o
+   visto, uma de cada vez, as assinaturas desenham-se e a cena escolhida anima uma vez (.is-play).
+   Sem movimento, fica tudo no estado final. */
 @layer components {
   /* Computador: título à esquerda e ligação ao contacto à direita, com a folha por baixo.
      Telemóvel: título, folha e só depois a ligação. */
-  .cm-wrap { display: grid; grid-template-areas: 'intro' 'doc' 'more'; gap: 1.5rem; }
+  .cm-wrap { display: grid; grid-template-areas: 'intro' 'doc' 'more'; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .cm-intro { grid-area: intro; }
   .cm-intro > div { margin-bottom: 0; }
   .cm-doc { grid-area: doc; }
@@ -38,21 +40,32 @@
     .cm-title { padding-left: 1.25rem; border-left: 1px solid var(--color-line); }
   }
 
-  .cm-list { display: grid; }
-  @media (min-width: 1024px) { .cm-list { grid-template-columns: 1fr 1fr; column-gap: 3rem; } }
-  .cm-item {
+  /* --- Cláusulas --- */
+  .cm-grid { position: relative; padding-top: .75rem; }
+  .cm-list { display: grid; gap: .25rem; }
+  .cm-item { border-bottom: 1px solid var(--color-line); }
+  .cm-item:last-child { border-bottom: 0; }
+  .cm-clause {
+    position: relative;
     display: grid;
     grid-template-columns: 1.6rem minmax(0, 1fr) 1.75rem;
     gap: .9rem;
     align-content: start;
-    padding: 1.25rem 0;
-    border-bottom: 1px solid var(--color-line);
+    margin: .25rem -.9rem;
+    padding: 1rem .9rem;
+    border-radius: 10px;
+    transition: background-color .2s ease, box-shadow .2s ease;
   }
-  .cm-item:last-child { padding-bottom: 0; border-bottom: 0; }
-  @media (min-width: 1024px) { .cm-item:nth-last-child(-n + 2) { padding-bottom: 0; border-bottom: 0; } }
+  .cm-clause:hover { background: #f8fbfa; }
+  .cm-item.is-sel .cm-clause { background: #f4f9f8; box-shadow: inset 3px 0 0 var(--color-brand); }
   .cm-num { padding-top: .05rem; color: var(--color-brand); font-family: var(--font-display); font-weight: 750; font-variant-numeric: tabular-nums; }
   .cm-body { display: grid; align-content: start; gap: .35rem; }
   .cm-body h4 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; line-height: 1.35; }
+  /* O título é o botão; a área de toque cobre a cláusula toda. */
+  .cm-btn { display: block; width: 100%; min-height: 44px; margin: -.7rem 0; padding: .7rem 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+  .cm-btn::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .cm-btn:focus-visible { outline: none; }
+  .cm-btn:focus-visible::after { outline: 3px solid var(--color-brand); outline-offset: 2px; border-radius: 10px; }
   .cm-body p { color: var(--color-muted); font-size: .95rem; line-height: 1.55; }
   .cm-body .cm-practice {
     display: flex;
@@ -66,18 +79,143 @@
     font-size: .88rem;
     line-height: 1.45;
   }
+  .cm-item.is-sel .cm-practice { background: #fff; }
   .cm-practice svg { margin-top: .2em; color: var(--color-brand); }
   .cm-practice b { color: var(--color-brand-strong); font-weight: 650; }
   .cm-tick { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--color-brand); color: #fff; }
   /* Telemóvel: o visto ocupa o lugar do número, para o texto ter mais largura. */
   @media (max-width: 639px) {
-    .cm-item { grid-template-columns: 1.75rem minmax(0, 1fr); gap: .8rem; }
+    .cm-clause { grid-template-columns: 1.75rem minmax(0, 1fr); gap: .8rem; }
     .cm-num { display: none; }
     .cm-tick { grid-row: 1; grid-column: 1; }
     .cm-body { grid-column: 2; }
   }
 
+  /* --- Cena de cada compromisso --- */
+  .cm-scene {
+    display: grid;
+    place-items: center;
+    margin: .25rem 0 1rem;
+    padding: 1.5rem 1rem;
+    border-radius: 14px;
+    background: #eaf3f0 radial-gradient(circle, #cfe0db 1px, transparent 1.4px) 0 0 / 14px 14px;
+  }
+  @media (min-width: 1024px) {
+    .cm-list { width: 56%; }
+    .cm-scene { position: absolute; top: 1rem; right: 0; bottom: 0; width: calc(44% - 2.5rem); margin: 0; }
+  }
+  .cm-sc { width: min(100%, 340px); color: var(--color-ink); font-size: .9rem; line-height: 1.35; }
+  @media (min-width: 1024px) { .cm-sc { width: min(100%, 380px); font-size: 1rem; } }
+  .cm-card { display: grid; gap: .65rem; padding: 1.1rem 1.2rem; border: 1px solid var(--color-line); border-radius: 14px; background: #fff; box-shadow: 0 24px 40px -26px rgb(15 31 28 / .45); }
+  .cm-card-h { display: grid; gap: .1rem; }
+  .cm-card-h b { font-family: var(--font-display); font-size: 1.05rem; }
+  .cm-card-h small, .cm-label { color: #5b6b67; font-size: .76rem; }
+  .cm-label { font-weight: 700; }
+  .cm-sep { height: 1px; background: var(--color-line); }
+  .cm-card svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 1. Proposta assinada antes de começar. */
+  .cm-line { display: grid; gap: .05rem; padding-bottom: .5rem; border-bottom: 1px dashed #d6e0dd; font-size: .86rem; font-weight: 600; }
+  .cm-line small { color: #5b6b67; font-size: .74rem; font-weight: 500; }
+  .cm-sigrow { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem; padding-top: .25rem; }
+  .cm-sig { display: grid; }
+  .cm-sig svg { width: 7.5rem; height: 2.1rem; color: #1f3a8a; stroke-width: 2; }
+  .cm-sig path, .cm-signer path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .cm-sig small { padding-top: .2rem; border-top: 1px solid #c9d4d1; color: #5b6b67; font-size: .72rem; }
+  .cm-stamp { padding: .25em .55em; border: 2px solid var(--color-brand); border-radius: 6px; color: var(--color-brand-strong); font-size: .74rem; font-style: normal; font-weight: 800; white-space: nowrap; rotate: -8deg; }
+  .cm-go { display: flex; align-items: center; gap: .5em; justify-self: start; padding: .35em .8em; border-radius: 99px; background: #ddf0ec; color: #0b5c55; font-size: .8rem; font-weight: 700; }
+  .cm-go i { width: .55em; height: .55em; border-radius: 50%; background: var(--color-brand); }
+
+  /* 2. Exportar os dados e entregar o código. */
+  .cm-export { justify-self: start; padding: .5em 1.05em; border-radius: 99px; background: var(--color-brand); color: #fff; font-size: .82rem; font-weight: 700; }
+  .cm-files { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .cm-file { display: flex; align-items: center; gap: .45em; padding: .4em .6em; border: 1px solid var(--color-line); border-radius: .5em; font-size: .78rem; font-weight: 600; }
+  .cm-file i { padding: .12em .38em; border-radius: .25em; color: #fff; font-size: .64rem; font-style: normal; font-weight: 800; }
+  .cm-file.xls i { background: #1d6f42; }
+  .cm-file.csv i { background: #2f5aa8; }
+  .cm-hand { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .5rem; }
+  .cm-party { padding: .3em .75em; border-radius: 99px; background: #f1f4f3; font-size: .8rem; font-weight: 600; }
+  .cm-party.you { background: #ddf0ec; color: #0b5c55; }
+  .cm-track { position: relative; height: 2px; background: repeating-linear-gradient(90deg, #c9d4d1 0 4px, transparent 4px 8px); }
+  .cm-key { position: absolute; top: 50%; left: 100%; width: 1.7rem; height: 1.7rem; padding: .2rem; border-radius: 50%; background: #fff; color: var(--color-brand); stroke-width: 2.2; box-shadow: 0 4px 10px -4px rgb(15 31 28 / .4); translate: -50% -50%; }
+  .cm-done, .cm-verified, .cm-in { display: flex; align-items: center; gap: .4em; color: #0b5c55; font-size: .8rem; font-weight: 700; }
+  .cm-done svg, .cm-verified svg, .cm-in svg { width: 1.1em; height: 1.1em; stroke-width: 3; }
+
+  /* 3. Entrada com código, acessos certos e dados com finalidade. */
+  .cm-code { display: flex; gap: .35rem; }
+  .cm-code i { display: grid; place-items: center; width: 2em; height: 2.4em; border: 1.5px solid #cfd9d6; border-radius: .45em; font-family: var(--font-display); font-style: normal; font-weight: 800; }
+  .cm-acc { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .4em .6em; border-radius: .5em; background: #f6f8f8; font-size: .8rem; }
+  .cm-acc b { font-weight: 600; }
+  .cm-acc em { padding: .1em .55em; border-radius: 99px; background: #ddf0ec; color: #0b5c55; font-size: .74rem; font-style: normal; font-weight: 700; white-space: nowrap; }
+  .cm-gone b { color: #7c8a86; text-decoration: line-through; }
+  .cm-gone em { background: #fde8e6; color: #9f1d14; }
+  .cm-purpose { display: flex; align-items: center; gap: .45em; padding: .5em .65em; border: 1px dashed var(--color-brand); border-radius: .5em; background: var(--color-soft); color: #0b5c55; font-size: .78rem; font-weight: 600; }
+  .cm-purpose svg { flex: none; width: 1.15em; height: 1.15em; stroke-width: 2; }
+
+  /* 4. Pedido com prazo de resposta. */
+  .cm-req, .cm-reply { display: grid; gap: .1rem; max-width: 85%; padding: .55em .75em; font-size: .84rem; }
+  .cm-req { justify-self: start; border: 1px solid var(--color-line); border-radius: .9em .9em .9em .2em; background: #fff; }
+  .cm-reply { justify-self: end; border-radius: .9em .9em .2em .9em; background: var(--color-brand); color: #fff; }
+  .cm-req small, .cm-reply small { font-size: .72rem; font-weight: 700; opacity: .75; }
+  .cm-req time, .cm-reply time { font-size: .72rem; opacity: .7; }
+  .cm-ring { position: relative; justify-self: center; width: 8.5rem; aspect-ratio: 1; }
+  .cm-ring > svg { width: 100%; height: 100%; rotate: -90deg; }
+  .cm-ring circle { fill: none; stroke-width: 7; }
+  .cm-ring .bg { stroke: #e3e9e7; }
+  .cm-ring .fg { stroke: var(--color-brand); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: .62; }
+  .cm-ring-t { position: absolute; inset: 0; display: grid; place-content: center; padding: 0 1rem; text-align: center; }
+  .cm-ring-t b { font-family: var(--font-display); font-size: .95rem; line-height: 1.15; }
+  .cm-ring-t small { color: #5b6b67; font-size: .68rem; }
+  .cm-ring-ok { position: absolute; top: 2%; right: 2%; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--color-brand); color: #fff; }
+  .cm-ring-ok svg { width: 1rem; height: 1rem; stroke-width: 3; }
+  .cm-in { justify-self: center; }
+
+  /* --- Assinaturas --- */
+  .cm-sign { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 1.25rem; margin-top: 1rem; padding-top: 1.1rem; border-top: 1px solid var(--color-line); }
+  .cm-sign-l { flex-basis: 100%; color: var(--color-muted); font-size: .85rem; }
+  .cm-signer { display: grid; }
+  .cm-signer svg { width: min(9rem, 36vw); height: 2.1rem; fill: none; stroke: #1f3a8a; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .cm-signer span { padding-top: .2rem; border-top: 1px solid #c9d4d1; font-size: .85rem; font-weight: 600; }
+  @media (min-width: 640px) { .cm-sign { justify-content: flex-end; } .cm-sign-l { flex-basis: auto; align-self: center; } }
+
   /* --- Movimento --- */
   .motion .cm-tick { transition: opacity .25s ease, scale .45s cubic-bezier(.3, 1.6, .5, 1); transition-delay: calc(var(--i) * .3s + .25s); }
   .motion .cm-doc:not(.is-on) .cm-tick { opacity: 0; scale: .4; transition-delay: 0s; }
+  .motion .cm-signer path { transition: stroke-dashoffset 1.1s ease-in-out; transition-delay: calc(1.6s + var(--i) * .7s); }
+  .motion .cm-doc:not(.is-on) .cm-signer path { stroke-dashoffset: 1; transition-delay: 0s; }
+  .motion .cm-scene.is-play { animation: cm-fade .3s ease both; }
+  .motion .cm-doc:not(.is-on) .cm-sc { opacity: 0; }
+
+  .motion .is-play .cm-line { animation: cm-pop .4s ease both; animation-delay: calc(.2s + var(--i) * .2s); }
+  .motion .is-play .cm-sig path { animation: cm-draw 1s ease-in-out .9s both; }
+  .motion .is-play .cm-stamp { animation: cm-stamp .4s cubic-bezier(.2, .9, .3, 1.3) 2s both; }
+  .motion .is-play .cm-go { animation: cm-pop .4s ease 2.5s both; }
+
+  .motion .is-play .cm-export { animation: cm-press .45s ease .5s both; }
+  .motion .is-play .cm-file { animation: cm-fly .45s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(.85s + var(--i) * .3s); }
+  .motion .is-play .cm-key { animation: cm-key 1s cubic-bezier(.5, 0, .3, 1) 1.7s both; }
+  .motion .is-play .cm-done { animation: cm-pop .4s ease 2.8s both; }
+
+  .motion .is-play .cm-code i { animation: cm-type .2s ease both; animation-delay: calc(.3s + var(--i) * .14s); }
+  .motion .is-play .cm-verified { animation: cm-pop .35s ease 1.25s both; }
+  .motion .is-play .cm-gone b { animation: cm-strike .3s ease 1.9s both; }
+  .motion .is-play .cm-gone em { animation: cm-pop .35s ease 1.95s both; }
+  .motion .is-play .cm-purpose { animation: cm-pop .4s ease 2.5s both; }
+
+  .motion .is-play .cm-req { animation: cm-pop .4s ease .2s both; }
+  .motion .is-play .cm-ring .fg { animation: cm-ring 1.4s linear .6s both; }
+  .motion .is-play .cm-reply { animation: cm-pop .4s ease 2.05s both; }
+  .motion .is-play .cm-ring-ok { animation: cm-stamp .35s cubic-bezier(.2, .9, .3, 1.5) 2.3s both; }
+  .motion .is-play .cm-in { animation: cm-pop .4s ease 2.6s both; }
+
+  @keyframes cm-fade { from { opacity: 0; } }
+  @keyframes cm-pop { from { opacity: 0; transform: scale(.9); } }
+  @keyframes cm-draw { from { stroke-dashoffset: 1; } }
+  @keyframes cm-stamp { from { opacity: 0; scale: 1.7; } }
+  @keyframes cm-press { 50% { transform: scale(.9); } }
+  @keyframes cm-fly { from { opacity: 0; transform: translateY(-1.4em) scale(.8); } }
+  @keyframes cm-key { from { left: 0; } }
+  @keyframes cm-type { from { color: transparent; border-color: var(--color-brand); } }
+  @keyframes cm-strike { from { color: var(--color-ink); text-decoration-color: transparent; } }
+  @keyframes cm-ring { from { stroke-dashoffset: 1; } }
 }

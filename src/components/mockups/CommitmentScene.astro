@@ -1,0 +1,73 @@
+---
+// Cena ilustrada de cada compromisso (secção "O que pode esperar de nós"): mostra o compromisso a ser cumprido.
+// Decorativa (aria-hidden): todo o texto está na cláusula ao lado. Estado base = estado final; com movimento,
+// a cena anima uma vez quando recebe .is-play (initCommit em scripts/motion.ts). Estilos: commitments.css.
+// Sem preços, prazos de entrega ou números de resultados: são exemplos de uma empresa fictícia.
+interface Props { n: number }
+const { n } = Astro.props;
+const check = '<path d="M5 12.5l4.2 4.2L19 7" />';
+---
+<div class="cm-sc" aria-hidden="true">
+  {n === 0 && (
+    <div class="cm-card cm-prop">
+      <span class="cm-card-h"><b>Proposta</b><small>Site da Padaria Lumen</small></span>
+      <span class="cm-line" style="--i:0"><small>O que inclui</small>Site com 5 páginas e formulário</span>
+      <span class="cm-line" style="--i:1"><small>Preço</small>Fechado, sem extras</span>
+      <span class="cm-line" style="--i:2"><small>Entrega</small>Data acordada: 12 dez</span>
+      <span class="cm-sigrow">
+        <span class="cm-sig">
+          <svg viewBox="0 0 120 34"><path pathLength="1" d="M4 24c8-14 14-18 16-12s-6 14-2 12 10-16 14-14-2 12 3 11 8-10 12-9-1 8 4 8 9-7 14-7 4 6 9 5 10-5 16-6 10 2 20-2" /></svg>
+          <small>Aceite pelo cliente</small>
+        </span>
+        <em class="cm-stamp">Aceite em 12 nov</em>
+      </span>
+      <span class="cm-go"><i></i>Trabalho iniciado</span>
+    </div>
+  )}
+
+  {n === 1 && (
+    <div class="cm-card cm-data">
+      <span class="cm-card-h"><b>Os seus dados</b><small>Padaria Lumen</small></span>
+      <span class="cm-export">Exportar dados</span>
+      <span class="cm-files">
+        <span class="cm-file xls" style="--i:0"><i>XLS</i>clientes.xlsx</span>
+        <span class="cm-file csv" style="--i:1"><i>CSV</i>encomendas.csv</span>
+      </span>
+      <span class="cm-sep"></span>
+      <small class="cm-label">Código do projeto</small>
+      <span class="cm-hand">
+        <span class="cm-party">Nós</span>
+        <span class="cm-track"><svg class="cm-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4" /><path d="M12 12h9M18 12v3M21 12v2" /></svg></span>
+        <span class="cm-party you">Cliente</span>
+      </span>
+      <span class="cm-done"><svg viewBox="0 0 24 24" set:html={check} />Código entregue</span>
+    </div>
+  )}
+
+  {n === 2 && (
+    <div class="cm-card cm-sec">
+      <span class="cm-card-h"><b>Entrar</b><small>Código enviado para o telemóvel</small></span>
+      <span class="cm-code">{['4', '8', '2', '9', '1', '6'].map((d, i) => <i style={`--i:${i}`}>{d}</i>)}</span>
+      <span class="cm-verified"><svg viewBox="0 0 24 24" set:html={check} />Verificado</span>
+      <span class="cm-sep"></span>
+      <small class="cm-label">Quem tem acesso</small>
+      <span class="cm-acc"><b>Ana, receção</b><em>Agenda</em></span>
+      <span class="cm-acc"><b>Rui, gerência</b><em>Tudo</em></span>
+      <span class="cm-acc cm-gone"><b>Ex-colaborador</b><em>Acesso removido</em></span>
+      <span class="cm-purpose"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" /></svg>Telefone do cliente: só para marcações</span>
+    </div>
+  )}
+
+  {n === 3 && (
+    <div class="cm-card cm-sup">
+      <span class="cm-req"><small>Pedido</small>Mudar o horário de Natal<time>seg 9:12</time></span>
+      <span class="cm-ring">
+        <svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42" /><circle class="fg" cx="50" cy="50" r="42" pathLength="1" /></svg>
+        <span class="cm-ring-t"><b>até 1 dia útil</b><small>prazo de resposta</small></span>
+        <span class="cm-ring-ok"><svg viewBox="0 0 24 24" set:html={check} /></span>
+      </span>
+      <span class="cm-reply"><small>Resposta</small>Horário atualizado. Pode confirmar?<time>seg 15:40</time></span>
+      <span class="cm-in"><svg viewBox="0 0 24 24" set:html={check} />Dentro do prazo, fica registado</span>
+    </div>
+  )}
+</div>
