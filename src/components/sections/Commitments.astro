@@ -1,11 +1,15 @@
 ---
 import SectionHead from '../ui/SectionHead.astro';
 import Icon from '../ui/Icon.astro';
-import BrandF from '../ui/BrandF.astro';
+import symbol from '../../../public/brand/symbol.svg?raw';
 import CommitmentScene from '../mockups/CommitmentScene.astro';
 import { brand, getSection, getOrdered } from '../../lib/site';
 
 const head = await getSection('commitments');
+// Símbolo completo (F com o visto âmbar) no papel timbrado. Vem de public/brand/symbol.svg (npm run brand).
+const logo = symbol
+  .replace(/<title[^>]*>.*?<\/title>/, '')
+  .replace(/ width="\d+" height="\d+" role="img" aria-labelledby="t"/, ' class="cm-logo" aria-hidden="true" focusable="false"');
 const items = await getOrdered('commitments');
 // Linha de assinatura: rabiscos genéricos (não são as assinaturas reais), com os nomes dos titulares.
 const squiggles = [
@@ -26,7 +30,7 @@ const squiggles = [
          anima uma vez (ver initCommit em scripts/motion.ts). -->
     <article class="cm-doc" aria-labelledby="cm-doc-title" data-cm>
       <header class="cm-head">
-        <span class="cm-brand"><BrandF class="cm-logo" />{brand.name}</span>
+        <span class="cm-brand"><Fragment set:html={logo} />{brand.name}</span>
         <h3 id="cm-doc-title" class="cm-title">Compromisso de serviço</h3>
         <span class="cm-ref">Incluído em todas as propostas</span>
       </header>

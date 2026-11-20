@@ -31,8 +31,9 @@
   @media (min-width: 640px) { .cm-doc { padding: 1.75rem 2.25rem 1.75rem; } }
 
   .cm-head { display: grid; gap: .35rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-line); }
-  .cm-brand { display: inline-flex; align-items: center; gap: .5em; font-family: var(--font-display); font-size: 1rem; font-weight: 800; }
-  .cm-logo { width: 1.35em; height: 1.35em; color: var(--color-brand); }
+  .cm-brand { display: inline-flex; align-items: center; gap: .55rem; font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; color: var(--color-ink); }
+  .cm-logo { width: auto; height: 2.6rem; flex: none; overflow: visible; }
+  @media (min-width: 640px) { .cm-brand { font-size: 1.55rem; } .cm-logo { height: 3rem; } }
   .cm-title { font-size: clamp(1.3rem, 2.2vw, 1.5rem); font-weight: 800; letter-spacing: -.02em; }
   .cm-ref { color: var(--color-muted); font-size: .85rem; }
   @media (min-width: 640px) {
@@ -181,6 +182,12 @@
   /* --- Movimento --- */
   .motion .cm-tick { transition: opacity .25s ease, scale .45s cubic-bezier(.3, 1.6, .5, 1); transition-delay: calc(var(--i) * .3s + .25s); }
   .motion .cm-doc:not(.is-on) .cm-tick { opacity: 0; scale: .4; transition-delay: 0s; }
+  /* Logótipo do papel timbrado: as barras do F entram e o visto âmbar é carimbado, uma vez, quando a folha aparece. */
+  .motion .cm-logo > g > g > path:nth-child(-n+2) { transition: translate .55s cubic-bezier(.2, .8, .3, 1), opacity .4s ease; }
+  .motion .cm-logo > g > g > path:nth-child(2) { transition-delay: .12s; }
+  .motion .cm-logo circle, .motion .cm-logo > g > g > path:last-child { transform-box: fill-box; transform-origin: center; transition: scale .5s cubic-bezier(.3, 1.6, .5, 1) .45s, opacity .2s ease .45s; }
+  .motion .cm-doc:not(.is-on) .cm-logo > g > g > path:nth-child(-n+2) { opacity: 0; translate: -60px 0; transition-delay: 0s; }
+  .motion .cm-doc:not(.is-on) .cm-logo circle, .motion .cm-doc:not(.is-on) .cm-logo > g > g > path:last-child { opacity: 0; scale: 1.8; transition-delay: 0s; }
   .motion .cm-signer path { transition: stroke-dashoffset 1.1s ease-in-out; transition-delay: calc(1.6s + var(--i) * .7s); }
   .motion .cm-doc:not(.is-on) .cm-signer path { stroke-dashoffset: 1; transition-delay: 0s; }
   .motion .cm-scene.is-play { animation: cm-fade .3s ease both; }
