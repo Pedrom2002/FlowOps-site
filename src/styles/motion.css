@@ -1,4 +1,4 @@
-/* Fase 3: movimento. Só se aplica com a classe .motion no <html>, posta por um script no <head>
+/* Movimento. Só se aplica com a classe .motion no <html>, posta por um script no <head>
    quando o utilizador não pediu movimento reduzido. Sem JS ou com movimento reduzido, tudo aparece
    logo no estado final. */
 @layer components {

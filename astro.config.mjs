@@ -39,7 +39,7 @@ export default defineConfig({
       PUBLIC_UMAMI_WEBSITE_ID: envField.string({ context: 'client', access: 'public', optional: true }),
       // Só se o Umami enviar os dados para outro endereço que não o do script (data-host-url).
       PUBLIC_UMAMI_HOST: envField.string({ context: 'client', access: 'public', optional: true, url: true }),
-      // Segredos do formulário de contacto (definidos no painel da Cloudflare, nunca no repositório).
+      // Segredos do formulário de contacto (definidos na Vercel, em Settings > Environment Variables, nunca no repositório).
       TURNSTILE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       CONTACT_TO_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),

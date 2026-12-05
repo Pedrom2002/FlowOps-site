@@ -9,7 +9,6 @@ node_modules/
 .env
 .env.*
 !.env.example
-.dev.vars
 
 # sistema e editores
 .DS_Store
@@ -19,9 +18,6 @@ node_modules/
 
 # capturas de verificação
 screenshots/
-
-# estado local do Cloudflare (wrangler/miniflare)
-.wrangler/
 
 # relatórios Lighthouse: só o resumo e os da página inicial entram no repositório
 docs/lighthouse/*

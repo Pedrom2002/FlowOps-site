@@ -12,7 +12,7 @@ export const BRAND_NAME = 'FlowOps';
 export const DOMAIN = 'flowops.pt';
 
 /**
- * URL canónica. Por defeito é https:// + DOMAIN. Só para pré-visualizações (ex.: *.workers.dev) pode ser
+ * URL canónica. Por defeito é https:// + DOMAIN. Só para pré-visualizações (ex.: *.vercel.app) pode ser
  * sobreposta com PUBLIC_SITE_URL no .env ou no build; não é preciso mexer nela para mudar de domínio.
  * @param {string | undefined} [override]
  */

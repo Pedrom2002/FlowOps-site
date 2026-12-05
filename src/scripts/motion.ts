@@ -1,4 +1,4 @@
-// Fase 3: movimento discreto. Sem bibliotecas; só corre se <html> tiver a classe .motion
+// Movimento discreto. Sem bibliotecas; só corre se <html> tiver a classe .motion
 // (posta no <head> quando o utilizador não pediu movimento reduzido).
 const root = document.documentElement;
 const motion = root.classList.contains('motion');

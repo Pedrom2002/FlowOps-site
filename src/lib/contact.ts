@@ -66,7 +66,7 @@ export function buildEmail(d: ContactData) {
   return { subject, text: textBody, html };
 }
 
-/** Limite de pedidos em memória (salvaguarda quando o binding da Cloudflare não existe, ex.: em testes). */
+/** Limite de pedidos em memória: vale por instância da função na Vercel, por isso é uma salvaguarda e não um limite global. */
 const hits = new Map<string, number[]>();
 export function memoryRateLimit(key: string, limit = 5, windowMs = 60_000, now = Date.now()) {
   const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
