@@ -8,6 +8,7 @@
 // Interruptores com .still não têm a animação de entrada (só os da página inicial de cada exemplo a têm).
 import HeroF from './HeroF.astro';
 import BrandF from '../ui/BrandF.astro';
+import { brand } from '../../lib/site';
 
 // Ícones de traço (24x24).
 const I: Record<string, string> = {
@@ -283,7 +284,7 @@ const revenue = [1050, 1440, 690, 0, 0, 0, 0]; // em euros, soma 3 180 € (most
       <div class="hp-splash">
         <div class="hp-splash-in">
           <BrandF class="hp-splash-mark" />
-          <b class="hp-splash-name">FlowOps</b>
+          <b class="hp-splash-name">{brand.name}</b>
           <span class="hp-splash-bar"><i></i></span>
         </div>
       </div>
