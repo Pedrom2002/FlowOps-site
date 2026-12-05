@@ -9,8 +9,11 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DOMAIN } from '../site.config.mjs';
 
 const TURNSTILE = 'https://challenges.cloudflare.com';
+// Marcas de conteúdo por confirmar nas páginas (etiquetas "A CONFIRMAR" e caixas "Rascunho").
+const PENDING = /placeholder-confirm|<strong>Rascunho\./;
 const EXECUTABLE = /^(|module|text\/javascript|application\/javascript)$/i;
 
 /** @param {string} dir */
@@ -32,11 +35,14 @@ async function htmlFiles(dir) {
 export default function securityHeaders(options = {}) {
   /** @type {URL} */
   let projectRoot;
+  /** @type {string | undefined} */
+  let siteHost;
   return {
     name: 'flowops:security-headers',
     hooks: {
       'astro:config:done': ({ config }) => {
         projectRoot = config.root;
+        siteHost = config.site ? new URL(config.site).host : undefined;
       },
       'astro:build:done': async ({ dir, logger }) => {
         const root = fileURLToPath(dir);
@@ -44,8 +50,11 @@ export default function securityHeaders(options = {}) {
         if (!files.length) throw new Error(`security-headers: não encontrei HTML em ${root}`);
 
         const hashes = new Set();
+        /** @type {string[]} */
+        const pending = [];
         for (const file of files) {
           const html = await readFile(file, 'utf8');
+          if (PENDING.test(html)) pending.push(file.slice(root.length));
           for (const m of html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)) {
             const attrs = m[1] ?? '';
             if (/\ssrc=/i.test(attrs)) continue;
@@ -89,6 +98,15 @@ export default function securityHeaders(options = {}) {
           'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
           'Cross-Origin-Opener-Policy: same-origin',
         ];
+        // Não deixar os motores de busca indexar uma pré-visualização (URL diferente do domínio final) nem uma
+        // versão com conteúdo por confirmar. Só o cabeçalho, sem Disallow no robots.txt: para respeitar o noindex,
+        // o Google tem de poder ler a página. Quando o conteúdo ficar completo, a indexação liga-se sozinha.
+        const preview = siteHost !== DOMAIN;
+        if (preview || pending.length) {
+          all.push('X-Robots-Tag: noindex, nofollow');
+          const why = [preview && `pré-visualização em ${siteHost}`, pending.length && `conteúdo por confirmar (A CONFIRMAR ou Rascunho) em ${pending.length} página(s)`].filter(Boolean);
+          logger.warn(`Site publicado com noindex: ${why.join('; ')}.`);
+        }
         const toObj = (/** @type {string[]} */ lines) =>
           Object.fromEntries(lines.map((l) => [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1).trim()]));
         // Regras na Build Output API da Vercel (.vercel/output/config.json), antes das rotas do adaptador.
