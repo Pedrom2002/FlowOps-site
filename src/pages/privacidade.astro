@@ -22,6 +22,7 @@ const { contacts } = await getSettings();
     <li>Dados que nos envia pelo formulário de contacto: nome, nome do negócio, telemóvel e mensagem.</li>
     <li>Dados que nos envia por WhatsApp ou email, quando nos contacta por esses meios.</li>
     <li>Estatísticas de visitas agregadas e anónimas, sem cookies e sem identificar visitantes (Umami).</li>
+    <li>Dados técnicos de cada pedido ao site, como o endereço IP e o tipo de browser. Usamo-los apenas para segurança, para limitar pedidos abusivos ao formulário e para prevenir spam. Não os cruzamos com os dados do formulário.</li>
   </ul>
 
   <h2>3. Para que usamos os dados</h2>
@@ -33,14 +34,18 @@ const { contacts } = await getSettings();
   <h2>5. Com quem partilhamos</h2>
   <p>Não vendemos nem cedemos dados. Usamos fornecedores que tratam dados em nosso nome, com garantias adequadas:</p>
   <ul>
-    <li>Cloudflare: alojamento do site e proteção contra spam (Turnstile).</li>
+    <li>Vercel: alojamento do site e execução do formulário de contacto.</li>
+    <li>Cloudflare: verificação anti-spam (Turnstile), apenas no formulário de contacto.</li>
     <li>Resend: envio do email com o seu pedido.</li>
     <li>Umami: estatísticas anónimas de visitas, sem cookies.</li>
   </ul>
 
-  <h2>6. Cookies</h2>
+  <h2>6. Transferências para fora do Espaço Económico Europeu</h2>
+  <p>Alguns destes fornecedores têm sede nos Estados Unidos ou podem tratar dados fora do Espaço Económico Europeu. Nesses casos, a transferência assenta no EU-US Data Privacy Framework, quando o fornecedor está certificado, ou nas cláusulas contratuais-tipo aprovadas pela Comissão Europeia.</p>
+
+  <h2>7. Cookies</h2>
   <p>Este site não usa cookies de publicidade nem de seguimento. Por isso não mostramos um aviso de cookies.</p>
 
-  <h2>7. Os seus direitos</h2>
+  <h2>8. Os seus direitos</h2>
   <p>Pode pedir acesso, retificação, apagamento, limitação, portabilidade ou opor-se ao tratamento dos seus dados, e retirar o consentimento a qualquer momento, escrevendo para {contacts.email ? <a href={`mailto:${contacts.email}`}>{contacts.email}</a> : <span class="placeholder-confirm">A CONFIRMAR: email</span>}. Pode também apresentar reclamação à Comissão Nacional de Proteção de Dados (<a href="https://www.cnpd.pt" rel="noopener">cnpd.pt</a>).</p>
 </LegalLayout>
