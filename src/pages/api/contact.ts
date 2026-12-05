@@ -25,6 +25,12 @@ const messages: Record<Reason, string> = {
 };
 const status: Record<Reason, number> = { origem: 403, tamanho: 413, limite: 429, validacao: 400, verificacao: 400, envio: 502, configuracao: 503 };
 
+// Em produção, nunca fingir que enviou. Se o envio estiver simulado (CONTACT_DRY_RUN) ou o segredo do Turnstile
+// for um dos de teste (aceitam qualquer token), o formulário recusa o pedido e encaminha para o WhatsApp,
+// em vez de confirmar ao cliente uma mensagem que nunca chegaria a ninguém.
+const PRODUCTION = process.env.VERCEL_ENV === 'production';
+const TEST_SECRET = /^[123]x0000/;
+
 
 export const POST: APIRoute = async ({ request, url, clientAddress }) => {
   const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
@@ -34,6 +40,12 @@ export const POST: APIRoute = async ({ request, url, clientAddress }) => {
     wantsJson
       ? Response.json({ ok: false, reason, message: messages[reason], errors }, { status: status[reason], headers: noStore })
       : Response.redirect(new URL(`/contacto/erro?motivo=${reason}`, url), 303);
+
+  // 0. Configuração de teste em produção: recusar, e deixar o erro no log para ser visto.
+  if (PRODUCTION && (CONTACT_DRY_RUN || TEST_SECRET.test(TURNSTILE_SECRET_KEY ?? ''))) {
+    console.error('[contacto] configuração de teste em produção: CONTACT_DRY_RUN ligado ou chave de teste do Turnstile');
+    return fail('configuracao');
+  }
 
   // 1. Mesma origem (o browser envia sempre Origin num POST).
   const origin = request.headers.get('origin');
