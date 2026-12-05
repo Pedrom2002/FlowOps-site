@@ -3,6 +3,37 @@
 const root = document.documentElement;
 const motion = root.classList.contains('motion');
 
+// Visibilidade "suficiente" para arrancar uma animação: uma fração do elemento à vista (ratio) ou, em ecrãs
+// baixos (telemóvel na horizontal, janela pequena) onde uma secção alta nunca chega a essa fração, a parte
+// visível a ocupar metade do ecrã. Sem isto, as animações que correm uma vez nunca arrancavam nesses ecrãs
+// e as secções ficavam vazias.
+const STEPS = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6];
+function enough(entry: IntersectionObserverEntry, ratio: number) {
+  if (!entry.isIntersecting) return false;
+  const vh = entry.rootBounds?.height || window.innerHeight;
+  return entry.intersectionRatio >= ratio || entry.intersectionRect.height >= vh * 0.5;
+}
+/** Chama cb(true) quando o elemento fica suficientemente visível e cb(false) quando deixa de estar. */
+function watch(el: Element, ratio: number, cb: (visible: boolean) => void) {
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => cb(enough(e, ratio))), { threshold: STEPS });
+  io.observe(el);
+  return io;
+}
+/** Chama cb uma só vez: quando o elemento fica visível ou se já ficou para cima do ecrã (âncora, scroll rápido). */
+function onceVisible(el: HTMLElement, ratio: number, cb: () => void) {
+  if (el.getBoundingClientRect().bottom < 0) return cb();
+  const io = new IntersectionObserver(
+    (entries) => {
+      const e = entries[entries.length - 1];
+      if (!e || (!enough(e, ratio) && e.boundingClientRect.bottom >= 0)) return;
+      io.disconnect();
+      cb();
+    },
+    { threshold: STEPS },
+  );
+  io.observe(el);
+}
+
 // 1. Aparecimento ao fazer scroll, com um pequeno escalonamento entre cartões vizinhos.
 function initReveal() {
   const items = [...document.querySelectorAll<HTMLElement>('.reveal')];
@@ -61,15 +92,7 @@ function initFlow() {
     };
     requestAnimationFrame(frame);
   };
-  const io = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry?.isIntersecting) return;
-      io.disconnect();
-      run();
-    },
-    { threshold: 0.35 },
-  );
-  io.observe(flow);
+  onceVisible(flow, 0.35, run);
 }
 
 // 3. Hero: os 4 exemplos do telemóvel. Clicar num nome ou nas setas mostra esse exemplo; com movimento,
@@ -646,20 +669,16 @@ function initProblems() {
   // Começa vazio (as peças caem quando a secção aparece); a passagem arranca aí e pára quando sai do ecrã.
   setBefore(true);
   stage.classList.add('is-wait');
-  new IntersectionObserver(
-    ([entry]) => {
-      const visible = !!entry?.isIntersecting;
-      if (visible === !offscreen) return;
-      offscreen = !visible;
-      if (!visible) return hold();
-      if (!started) {
-        started = true;
-        return go(current, true);
-      }
-      tick();
-    },
-    { threshold: 0.4 },
-  ).observe(stage);
+  watch(stage, 0.4, (visible) => {
+    if (visible === !offscreen) return;
+    offscreen = !visible;
+    if (!visible) return hold();
+    if (!started) {
+      started = true;
+      return go(current, true);
+    }
+    tick();
+  });
 }
 
 initReveal();
@@ -699,17 +718,11 @@ function initCommit() {
   parts.forEach(({ btn }, n) => btn?.addEventListener('click', () => select(n)));
 
   if (!motion) return;
-  const io = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry?.isIntersecting) return;
-      io.disconnect();
-      seen = true;
-      doc.classList.add('is-on');
-      playScene(parts.find((p) => p.item.classList.contains('is-sel'))?.scene ?? null);
-    },
-    { threshold: 0.25 },
-  );
-  io.observe(doc);
+  onceVisible(doc, 0.25, () => {
+    seen = true;
+    doc.classList.add('is-on');
+    playScene(parts.find((p) => p.item.classList.contains('is-sel'))?.scene ?? null);
+  });
 }
 
 // 5. O que fazemos: separadores (padrão ARIA tabs). Clicar num serviço, ou usar as setas/Home/End, abre o
@@ -866,14 +879,11 @@ function initFilm(film: HTMLElement) {
   t = 0;
   render();
   setState('paused');
-  new IntersectionObserver(
-    ([entry]) => {
-      visible = !!entry?.isIntersecting;
-      if (!visible) pause();
-      else if (state === 'paused' && !userPaused) play();
-    },
-    { threshold: 0.5 },
-  ).observe(film);
+  watch(film, 0.5, (v) => {
+    visible = v;
+    if (!visible) pause();
+    else if (state === 'paused' && !userPaused) play();
+  });
   panel?.addEventListener('sv-open', () => {
     // Recomeça do início; o IntersectionObserver arranca-o quando o painel ficar à vista.
     userPaused = false;

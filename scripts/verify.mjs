@@ -124,7 +124,9 @@ async function runMotion(engineName, label, contextOptions) {
     await page.evaluate((top) => window.scrollTo(0, top), y);
     await page.waitForTimeout(120);
   }
-  await page.waitForTimeout(1300);
+  // A linha do método demora até 5 s a chegar ao fim depois de aparecer; esperar por ela em vez de um tempo fixo.
+  await page.waitForFunction(() => document.querySelector('[data-flow]')?.classList.contains('done'), null, { timeout: 7000 }).catch(() => {});
+  await page.waitForTimeout(600);
   const after = await page.evaluate(() => ({
     hidden: [...document.querySelectorAll('.reveal')].filter((el) => !el.classList.contains('in') || parseFloat(getComputedStyle(el).opacity) < 0.99).length,
     flowDone: document.querySelector('[data-flow]')?.classList.contains('done'),
