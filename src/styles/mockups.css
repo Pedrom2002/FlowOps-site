@@ -67,7 +67,9 @@
 
   /* --- hero --- */
   .hero-stage { position: relative; isolation: isolate; display: grid; justify-items: center; gap: 18px; }
-  .hero-f { position: absolute; z-index: -1; left: -24%; top: 4%; width: 132%; aspect-ratio: 1225.46 / 1107.8; color: var(--color-aqua); pointer-events: none; }
+  /* O F da marca atrás do telemóvel: fica dentro da coluna do telemóvel (nunca entra no texto) e mais discreto
+     do que o título, para ser fundo e não concorrente. */
+  .hero-f { position: absolute; z-index: -1; left: 0; top: 2%; width: min(100%, 560px); aspect-ratio: 1225.46 / 1107.8; color: var(--color-aqua); opacity: .6; pointer-events: none; }
   .hero-f-svg, .hero-f-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hero-f-canvas { opacity: 0; }
   .hero-f.is-live .hero-f-svg { opacity: 0; }
@@ -77,8 +79,8 @@
   .mk-scene { position: absolute; inset: 0; display: grid; align-content: start; gap: 12px; padding: 26px 16px 18px; opacity: 0; }
   .mk-scene.is-active { opacity: 1; }
   .mk-scene:not(.is-active) { pointer-events: none; }
-  /* Mobile/tablet: o F fica centrado atrás do telemóvel (em vez de cortado na margem esquerda). */
-  @media (max-width: 1023px) { .hero-f { left: 50%; translate: -50% 0; top: 5%; width: min(118%, 420px); } }
+  /* Abaixo de 1024 px o telemóvel ocupa a largura toda e o F só apareceria em fatias dos lados: fica escondido. */
+  @media (max-width: 1023px) { .hero-f { display: none; } }
   .hero-controls { display: grid; justify-items: center; gap: 10px; }
   .hero-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 6px; font-size: 0.82rem; font-weight: 600; color: var(--color-on-dark); }
   .hero-steps button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; border-bottom: 2px solid transparent; cursor: pointer; transition: color .2s, border-color .2s; }
