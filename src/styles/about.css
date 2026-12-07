@@ -1,0 +1,42 @@
+/* Sobre nós (About.astro): cartões dos dois titulares e o bloco "Com quem fala é quem faz".
+   Estado base = estado final (sem JavaScript ou sem movimento fica tudo visível). */
+@layer components {
+  .ab-card { display: grid; gap: .9rem; padding: 1.5rem; border: 1px solid var(--color-line); border-radius: 14px; background: #fff; }
+  .ab-id { display: flex; align-items: center; gap: 1rem; }
+  .ab-avatar, .ab-photo { flex: none; width: 64px; height: 64px; border-radius: 50%; }
+  .ab-photo { object-fit: cover; }
+  .ab-avatar { display: grid; place-items: center; border: 1.5px solid #c9d8d4; background: var(--color-soft); font-family: var(--font-display); font-weight: 700; color: var(--color-brand); }
+  .ab-role { margin-top: .1rem; color: var(--color-muted); font-size: .9rem; }
+
+  .ab-flow { display: grid; gap: 1.1rem; margin-top: 1rem; padding: 1.5rem; border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-soft); }
+  .ab-flow-t { max-width: 62ch; }
+  .ab-flow-t b { font-family: var(--font-display); font-weight: 800; }
+  .ab-steps { display: grid; gap: .9rem; }
+  .ab-step { position: relative; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); align-items: center; gap: .3rem .8rem; }
+  .ab-tick { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--color-brand); color: #fff; }
+  .ab-step-t { font-weight: 600; }
+  .ab-who { grid-column: 2; display: flex; gap: .3rem; }
+  .ab-who i { padding: .1rem .5rem; border: 1px solid #c9d8d4; border-radius: 999px; background: #fff; font-size: .72rem; font-style: normal; font-weight: 700; color: var(--color-brand-strong); }
+
+  @media (min-width: 768px) {
+    .ab-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+    .ab-step { grid-template-columns: minmax(0, 1fr); align-content: start; gap: .55rem; }
+    .ab-who { grid-column: 1; }
+    /* Linha que liga cada passo ao seguinte. */
+    .ab-step::before { content: ''; position: absolute; top: .8rem; left: 2.1rem; right: -1rem; height: 2px; background: #c9d8d4; }
+    .ab-step:last-child::before { display: none; }
+  }
+
+  /* Movimento: quando o bloco entra no ecrã (classe .in, posta por initReveal), os vistos aparecem um a um, a linha
+     desenha-se até ao passo seguinte e as iniciais acendem. Tirar e voltar a pôr .in repete tudo (ver About.astro). */
+  .motion .ab-flow .ab-tick { opacity: 0; scale: .4; }
+  .motion .ab-flow .ab-who i { opacity: .4; translate: 0 4px; }
+  .motion .ab-flow .ab-step::before { transform-origin: left center; scale: 0 1; }
+  .motion .ab-flow.in .ab-tick { animation: ab-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(.25s + var(--i) * .5s); }
+  .motion .ab-flow.in .ab-who i { animation: ab-on .35s ease both; animation-delay: calc(.5s + var(--i) * .5s); }
+  .motion .ab-flow.in .ab-who i + i { animation-delay: calc(.62s + var(--i) * .5s); }
+  .motion .ab-flow.in .ab-step::before { animation: ab-line .4s ease both; animation-delay: calc(.6s + var(--i) * .5s); }
+  @keyframes ab-pop { from { opacity: 0; scale: .4; } to { opacity: 1; scale: 1; } }
+  @keyframes ab-on { from { opacity: .4; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes ab-line { to { scale: 1 1; } }
+}

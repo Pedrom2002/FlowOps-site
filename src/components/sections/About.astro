@@ -2,41 +2,78 @@
 import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import SectionHead from '../ui/SectionHead.astro';
-import BrandF from '../ui/BrandF.astro';
+import Icon from '../ui/Icon.astro';
 import { getSection, getOrdered } from '../../lib/site';
 
 const head = await getSection('about');
 const founders = await getOrdered('founders');
-// Fotos em src/assets/team/ (otimizadas para AVIF/WebP no build).
+// Fotos em src/assets/team/ (otimizadas para AVIF/WebP no build). Sem foto, mostra as iniciais.
 const photos = import.meta.glob<{ default: ImageMetadata }>('../../assets/team/*.{jpg,jpeg,png,webp}', { eager: true });
 const photoFor = (file: string) => (file ? photos[`../../assets/team/${file}`]?.default : undefined);
+const firstNames = founders.map(({ data }) => data.name.split(' ')[0]).join(' e ');
 ---
-<section class="section relative overflow-hidden" id="sobre" aria-labelledby="sobre-title">
-  <BrandF class="wm-f text-brand opacity-[0.06]" />
-  <div class="container-site relative z-[1]">
+<section class="section" id="sobre" aria-labelledby="sobre-title">
+  <div class="container-site">
     <SectionHead id="sobre-title" label={head.label} title={head.title} lead={head.lead} />
     <ul class="grid gap-4 md:grid-cols-2">
       {founders.map(({ data }) => {
         const photo = photoFor(data.photo);
         return (
-          <li class="reveal lift grid grid-cols-[72px_1fr] items-start gap-4 rounded-[14px] border border-line bg-white p-6">
-            {photo ? (
-              <Picture src={photo} formats={['avif', 'webp']} widths={[72, 144, 216]} sizes="72px" alt={`Fotografia de ${data.name}`} class="size-[72px] rounded-full object-cover" />
-            ) : (
-              <span class="grid size-[72px] place-items-center rounded-full border-[1.5px] border-dashed border-[#9db5af] bg-soft font-display font-bold text-brand" aria-hidden="true">{data.initials}</span>
-            )}
-            <div class="grid gap-1.5">
-              <h3 class="text-[1.15rem]">{data.name}</h3>
-              <p class="text-muted">{data.bio}</p>
+          <li class="reveal lift ab-card">
+            <div class="ab-id">
+              {photo ? (
+                <Picture src={photo} formats={['avif', 'webp']} widths={[64, 128, 192]} sizes="64px" alt={`Fotografia de ${data.name}`} class="ab-photo" />
+              ) : (
+                <span class="ab-avatar" aria-hidden="true">{data.initials}</span>
+              )}
+              <div>
+                <h3 class="text-[1.15rem]">{data.name}</h3>
+                <p class="ab-role">{data.role}</p>
+              </div>
             </div>
+            <p class="text-muted">{data.bio}</p>
           </li>
         );
       })}
     </ul>
+
+    <!-- "Com quem fala é quem faz": os passos de um projeto, com os dois em cada passo. Com movimento, os vistos
+         aparecem um a um quando o bloco entra no ecrã e as iniciais acendem a seguir; tocar ou passar o rato repete. -->
+    {head.flow && (
+      <div class="reveal ab-flow" data-ab-flow>
+        <p class="ab-flow-t"><b>{head.flow.title}</b> {head.flow.text}</p>
+        <ol class="ab-steps">
+          {head.flow.steps.map((step, i) => (
+            <li class="ab-step" style={`--i:${i}`}>
+              <span class="ab-tick" aria-hidden="true"><Icon name="ok" class="size-[0.95rem]" strokeWidth={2.8} /></span>
+              <span class="ab-step-t">{step}</span>
+              <span class="ab-who" aria-hidden="true">{founders.map(({ data }) => <i>{data.initials}</i>)}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
+
     {head.quote && (
       <blockquote class="reveal mt-7 max-w-[46ch] border-l-[3px] border-brand py-1 pl-6 font-display text-[clamp(1.25rem,2.6vw,1.6rem)] leading-[1.35] font-semibold tracking-[-0.01em]">
         <p>“{head.quote}”</p>
+        <footer class="mt-2 font-sans text-[0.95rem] font-medium text-muted">{firstNames}</footer>
       </blockquote>
     )}
   </div>
 </section>
+
+<script>
+  // Repetir a sequência dos vistos ao tocar ou ao passar o rato (só com movimento; ver about.css).
+  const flow = document.querySelector<HTMLElement>('[data-ab-flow]');
+  if (flow && document.documentElement.classList.contains('motion')) {
+    const replay = () => {
+      if (!flow.classList.contains('in')) return;
+      flow.classList.remove('in');
+      void flow.offsetWidth;
+      flow.classList.add('in');
+    };
+    flow.addEventListener('pointerenter', replay);
+    flow.addEventListener('click', replay);
+  }
+</script>

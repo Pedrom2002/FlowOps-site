@@ -4,7 +4,8 @@
     "order": 1,
     "name": "Lourenço Couto",
     "initials": "LC",
-    "bio": "Concluiu o CTeSP em Desenvolvimento para Dispositivos Móveis no ISTEC, em Lisboa, e frequenta o 2.º ano da Licenciatura em Engenharia Informática. Fez um estágio profissional de 6 meses na Unipartner, em Lisboa, a desenvolver software.",
+    "role": "Cofundador e programador",
+    "bio": "Desenvolve software, websites e apps à medida. Fez um estágio profissional de 6 meses na Unipartner, em Lisboa, a desenvolver software, e concluiu o CTeSP em Desenvolvimento para Dispositivos Móveis no ISTEC. Continua a formação em Engenharia Informática.",
     "photo": ""
   },
   {
@@ -12,7 +13,8 @@
     "order": 2,
     "name": "Pedro Marques",
     "initials": "PM",
-    "bio": "Concluiu o mesmo CTeSP no ISTEC e frequenta também o 2.º ano da Licenciatura em Engenharia Informática. Estagiou 6 meses na QUIC, em Lisboa, na equipa de desenvolvimento de software.",
+    "role": "Cofundador e programador",
+    "bio": "Desenvolve software, websites e apps à medida. Estagiou 6 meses na QUIC, em Lisboa, na equipa de desenvolvimento de software, e concluiu o mesmo CTeSP no ISTEC. Continua a formação em Engenharia Informática.",
     "photo": ""
   }
 ]

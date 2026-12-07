@@ -33,6 +33,8 @@ const section = z.object({
   fromText: z.string().optional(),
   formTitle: z.string().optional(),
   consent: z.string().optional(),
+  // Sobre nós: "Com quem fala é quem faz", os passos de um projeto que os dois acompanham.
+  flow: z.object({ title: z.string(), text: z.string(), steps: z.array(z.string()).min(2) }).optional(),
 });
 
 const home = defineCollection({ loader: file('src/content/home.json'), schema: section });
@@ -96,6 +98,8 @@ const founders = defineCollection({
     ...ordered,
     name: z.string(),
     initials: z.string().max(3),
+    /** Papel no projeto, por baixo do nome (ex.: "Cofundador e programador"). */
+    role: z.string(),
     bio: z.string(),
     // Nome do ficheiro em src/assets/team/ (ex.: "lourenco.jpg"). Vazio: mostra as iniciais.
     photo: z.string(),
