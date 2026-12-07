@@ -12,8 +12,10 @@ interface Props {
   image?: ImageMetadata;
 }
 const { device, mockup, toast, image } = Astro.props;
+// Mini-ciclo (só com movimento): cada peça tem o seu momento, --p é o toque e --t a mudança; a confirmação fecha o ciclo.
+const toastAt = { clinic: '2.3s', bakery: '2.3s', garage: '2s', gym: '1.7s', image: '.3s' }[mockup];
 ---
-<div class="cs-stage" aria-hidden="true">
+<div class="cs-stage" aria-hidden="true" style={`--toast:${toastAt}`}>
   <BrandF class="cs-stage-f" />
   {device === 'phone' ? (
     <div class="mk-phone cs-device cs-phone"><div class="mk-screen"><div class="cs-scroll">
@@ -22,15 +24,15 @@ const { device, mockup, toast, image } = Astro.props;
           <div class="mk-top"><b>Clínica Vértice</b><small>Fisioterapia</small></div>
           <div class="mk-service compact"><div><b>Sessão de fisioterapia</b><small>50 min</small></div></div>
           <div class="mk-day">Quinta-feira, 12 nov.</div>
-          <div class="mk-slots"><span class="busy">09:00</span><span>10:00</span><span class="busy">11:00</span><span class="cs-pick">14:00</span><span class="busy">15:00</span><span>16:00</span></div>
-          <span class="mk-btn mk-btn-block">Confirmar marcação</span>
+          <div class="mk-slots"><span class="busy">09:00</span><span>10:00</span><span class="busy">11:00</span><span class="cs-pick cs-press" style="--p:.4s;--t:.55s">14:00</span><span class="busy">15:00</span><span>16:00</span></div>
+          <span class="mk-btn mk-btn-block cs-press" style="--p:1.5s">Confirmar marcação</span>
         </>
       )}
       {mockup === 'gym' && (
         <>
           <div class="mk-top"><b>Ginásio Órbita</b><small>Aulas</small></div>
           <div class="mk-day">Hoje</div>
-          <div class="mk-class"><b>Pilates · 18:00</b><span>Lugares disponíveis</span><em class="cs-pick-btn">Reservar</em></div>
+          <div class="mk-class"><b>Pilates · 18:00</b><span class="cs-swap" style="--t:.9s"><span class="cs-b">Lugares disponíveis</span><span class="cs-a">Lugar reservado</span></span><em class="cs-book cs-press cs-swap" style="--p:.4s;--t:.7s"><span class="cs-b">Reservar</span><span class="cs-a">Reservado ✓</span></em></div>
           <div class="mk-class"><b>Treino funcional · 19:00</b><em class="done">Reservado ✓</em></div>
           <div class="mk-class"><b>Mobilidade · 20:00</b><span>Lotação completa</span></div>
         </>
@@ -44,20 +46,20 @@ const { device, mockup, toast, image } = Astro.props;
           <>
             <div class="mk-top"><b>Padaria Lumen</b><small>Produtos · Encomendas · Contactos</small></div>
             <div class="cs-lap-grid">
-              <div class="grid content-start gap-1.5"><b class="cs-lap-title">Encomende hoje, levante amanhã a partir das 7h.</b><span class="mk-btn">Fazer encomenda</span></div>
+              <div class="grid content-start gap-1.5"><b class="cs-lap-title">Encomende hoje, levante amanhã a partir das 7h.</b><span class="mk-btn cs-press cs-swap" style="--p:1.5s;--t:.8s"><span class="cs-b">Fazer encomenda</span><span class="cs-a">Fazer encomenda · 1</span></span></div>
               <div class="mk-shapes tall"><i></i><i></i></div>
             </div>
-            <div class="mk-table"><div class="h"><span>Produto</span><span>Preço</span><span></span></div><div><span>Pão de centeio</span><span>2,40 €</span><span class="mk-btn xs">+</span></div><div><span>Broa de milho</span><span>1,90 €</span><span class="mk-btn xs">+</span></div></div>
+            <div class="mk-table"><div class="h"><span>Produto</span><span>Preço</span><span></span></div><div><span>Pão de centeio</span><span>2,40 €</span><span class="mk-btn xs cs-press" style="--p:.4s">+</span></div><div><span>Broa de milho</span><span>1,90 €</span><span class="mk-btn xs">+</span></div></div>
           </>
         )}
         {mockup === 'garage' && (
           <>
             <div class="mk-top"><b>Oficina Nortecar</b><small>Hoje</small></div>
-            <div class="mk-tiles"><div><b>7</b><span>Em curso</span></div><div><b>3</b><span>Prontas a entregar</span></div></div>
+            <div class="mk-tiles"><div><b class="cs-swap" style="--t:1s"><span class="cs-b">7</span><span class="cs-a">6</span></b><span>Em curso</span></div><div><b class="cs-swap" style="--t:1s"><span class="cs-b">3</span><span class="cs-a">4</span></b><span>Prontas a entregar</span></div></div>
             <div class="mk-table">
               <div class="h"><span>Viatura · cliente</span><span>Estado</span><span>Aviso</span></div>
               <div><span>Utilitário · R. Silva</span><span class="mk-pill ok">Pronto</span><span>Enviado</span></div>
-              <div><span>Ligeiro · M. Lopes</span><span class="mk-pill wip">Em curso</span><span>–</span></div>
+              <div><span>Ligeiro · M. Lopes</span><span class="mk-pill wip cs-press cs-swap" style="--p:.4s;--t:.7s"><span class="cs-b">Em curso</span><span class="cs-a">Pronto</span></span><span class="cs-swap" style="--t:1.4s"><span class="cs-b">–</span><span class="cs-a">Enviado</span></span></div>
             </div>
           </>
         )}

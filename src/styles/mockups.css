@@ -327,6 +327,38 @@
     .case-card:hover .cs-pick { background: var(--color-brand); color: #fff; border-color: var(--color-brand); }
   }
 
+  /* --- Exemplos: mini-ciclo de cada mockup ---
+     Sem movimento, o estado "ativo" (is-on) mostra logo o resultado. Com movimento, as peças acontecem por ordem:
+     --p é o momento do toque (anel + pressão), --t o da mudança (cs-swap troca .cs-b por .cs-a), --toast a confirmação. */
+  .cs-swap { display: inline-grid; justify-items: start; }
+  .cs-swap > * { grid-area: 1 / 1; transition: opacity .25s ease; }
+  .cs-swap .cs-a { opacity: 0; }
+  .mk-pill.cs-swap, .cs-book { transition: background-color .3s ease, color .3s ease; }
+  .cs-press { position: relative; }
+  .cs-press::after { content: ''; position: absolute; inset: -5px; border: 2px solid var(--color-brand); border-radius: inherit; opacity: 0; pointer-events: none; }
+  .mk-slots .cs-press::after, .mk-btn-block.cs-press::after { border-radius: 10px; }
+  .case-card.is-on .cs-swap .cs-b { opacity: 0; }
+  .case-card.is-on .cs-swap .cs-a { opacity: 1; }
+  .case-card.is-on .mk-pill.cs-swap { background: #ddf0ec; color: #0b5c55; }
+  .case-card.is-on .cs-book { background: var(--color-soft); color: var(--color-brand-strong); }
+  .motion .case-card.is-on .cs-swap > *, .motion .case-card.is-on .cs-pick, .motion .case-card.is-on .cs-toast { transition: none; }
+  .motion .case-card.is-on .cs-swap .cs-b { animation: cs-fade-out .2s ease var(--t, 0s) both; }
+  .motion .case-card.is-on .cs-swap .cs-a { animation: cs-fade-in .3s ease var(--t, 0s) both; }
+  .motion .case-card.is-on .cs-press { animation: cs-push .35s ease var(--p, 0s) both; }
+  .motion .case-card.is-on .cs-press::after { animation: cs-ring .6s ease var(--p, 0s) both; }
+  .motion .case-card.is-on .cs-pick { animation: cs-pick .3s ease var(--t, 0s) both, cs-push .35s ease var(--p, 0s) both; }
+  .motion .case-card.is-on .mk-pill.cs-swap { animation: cs-pill-ok .3s ease var(--t, 0s) both, cs-push .35s ease var(--p, 0s) both; }
+  .motion .case-card.is-on .cs-book { animation: cs-book .3s ease var(--t, 0s) both, cs-push .35s ease var(--p, 0s) both; }
+  .motion .case-card.is-on .cs-toast { animation: cs-toast .35s ease var(--toast, .3s) both; }
+  @keyframes cs-fade-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes cs-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes cs-push { 0%, 100% { transform: none; } 50% { transform: scale(.93); } }
+  @keyframes cs-ring { from { opacity: .9; transform: scale(.75); } to { opacity: 0; transform: scale(1.12); } }
+  @keyframes cs-pick { from { background: #fff; color: var(--color-ink); border-color: var(--color-line); } to { background: var(--color-brand); color: #fff; border-color: var(--color-brand); } }
+  @keyframes cs-pill-ok { from { background: #f1f4f3; color: var(--color-muted); } to { background: #ddf0ec; color: #0b5c55; } }
+  @keyframes cs-book { from { background: var(--color-brand); color: #fff; } to { background: var(--color-soft); color: var(--color-brand-strong); } }
+  @keyframes cs-toast { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
   /* --- cartões que reagem ao toque --- */
   .lift { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
   .lift:active { transform: translateY(-1px) scale(.995); }

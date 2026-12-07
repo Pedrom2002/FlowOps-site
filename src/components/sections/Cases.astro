@@ -118,13 +118,27 @@ const tagLabel = Object.fromEntries(filters.map((f) => [f.id, f.label]));
   openWide();
   wide.addEventListener('change', openWide);
 
-  // Toque: em ecrãs sem rato, tocar no cartão mostra o mockup "em ação" (o rato usa :hover, o teclado :focus-within).
+  // O mockup "em ação" (classe is-on; com movimento corre o mini-ciclo, ver mockups.css): o rato ao entrar, o teclado ao
+  // focar, e o toque a ligar ou desligar. Clicar com o rato num cartão já ativo repete o ciclo.
+  let pointer = 'touch';
+  document.addEventListener('pointerdown', (e) => { pointer = e.pointerType; }, true);
   document.querySelectorAll<HTMLElement>('.case-card').forEach((card) => {
+    const run = (on: boolean) => card.classList.toggle('is-on', on);
     card.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('a, summary')) return;
+      if (pointer === 'mouse') {
+        run(false);
+        void card.offsetWidth;
+        run(true);
+        return;
+      }
       const on = !card.classList.contains('is-on');
       document.querySelectorAll('.case-card.is-on').forEach((c) => c.classList.remove('is-on'));
-      card.classList.toggle('is-on', on);
+      run(on);
     });
+    card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') run(true); });
+    card.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') run(false); });
+    card.addEventListener('focusin', () => run(true));
+    card.addEventListener('focusout', (e) => { if (!card.contains(e.relatedTarget as Node | null)) run(false); });
   });
 </script>
