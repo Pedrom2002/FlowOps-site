@@ -260,7 +260,8 @@
   }
   .pb-modes button:hover { color: var(--color-ink); }
   .pb-modes button[aria-pressed='true'] { background: var(--color-ink); color: #fff; }
-  .pb-note { margin: 10px 4px 0; color: var(--color-muted); font-size: .78rem; }
+  /* Os números são ilustrativos e dizem-no ao lado: etiqueta pequena por cima de cada valor. */
+  .pb-eg { justify-self: start; padding: .1rem .5rem; border: 1px solid var(--color-line); border-radius: 999px; background: #fff; color: var(--color-muted); font-size: .72rem; font-weight: 600; }
 
   /* --- Chamada para o contacto --- */
   .pb-cta { display: grid; gap: 4px; padding: 18px 16px 0; border-top: 1px solid var(--color-line); color: var(--color-muted); }
@@ -380,6 +381,6 @@
   .motion .pb-m { transition: opacity .35s ease, translate .35s ease, visibility 0s linear .35s; }
   .motion .pb-stage:not(.is-pending) .pb-m-a,
   .motion .pb-stage.is-pending .pb-m-b { transition-delay: .15s, .15s, 0s; }
-  .motion .pb-live::before { animation: pb-pulse 2.4s ease-in-out infinite; }
+  .motion .pb-live::before { animation: pb-pulse 2.4s ease-in-out 3; }
   @keyframes pb-pulse { 50% { box-shadow: 0 0 0 .45em rgb(20 184 166 / 0); } }
 }

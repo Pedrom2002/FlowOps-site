@@ -39,7 +39,7 @@
   .motion .af:not(.at-1) .af-msgs { animation: af-rise 3s cubic-bezier(.3, 0, .3, 1) both; }
   .motion .af:not(.at-1) .af-msg { animation: af-pop-up .4s cubic-bezier(.2, .9, .3, 1.3) both; animation-delay: calc(.15s + var(--i) * .4s); }
   .motion .af:not(.at-1) .af-unread { animation: af-count 2.6s steps(44) .15s both; }
-  .motion .af:not(.at-1) .af-typing i { animation: af-blink 1s ease-in-out infinite; }
+  .motion .af:not(.at-1) .af-typing i { animation: af-blink 1s ease-in-out 6; }
   .motion .af:not(.at-1) .af-typing i:nth-child(2) { animation-delay: .15s; }
   .motion .af:not(.at-1) .af-typing i:nth-child(3) { animation-delay: .3s; }
   @keyframes af-rise { from { transform: translateY(28%); } }

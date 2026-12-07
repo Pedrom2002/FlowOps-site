@@ -59,16 +59,21 @@ const ext = (href: string) => (isExternal(href) ? { target: '_blank', rel: 'noop
 </section>
 
 <script>
-  // Só arranca o vídeo se o utilizador não pediu menos movimento; pára quando o hero sai do ecrã.
+  // Só arranca o vídeo se o utilizador não pediu menos movimento nem menos dados, e em ecrãs a partir de 768 px
+  // (no telemóvel fica o poster: o vídeo pesa cerca de 1 MB). Pára quando o hero sai do ecrã e com o botão de pausa do hero.
   const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (video && !motion.matches) {
-    const play = () => video.play().catch(() => {});
+  const small = window.matchMedia('(max-width: 767px), (prefers-reduced-data: reduce)');
+  if (video && !motion.matches && !small.matches) {
+    let visible = true;
+    let paused = false;
+    const sync = () => (visible && !paused ? video.play().catch(() => {}) : video.pause());
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => (entry.isIntersecting ? play() : video.pause())).observe(video);
+      new IntersectionObserver(([entry]) => { visible = Boolean(entry?.isIntersecting); sync(); }).observe(video);
     } else {
-      play();
+      sync();
     }
+    document.addEventListener('hero-pause', (e) => { paused = Boolean((e as CustomEvent<boolean>).detail); sync(); });
     motion.addEventListener('change', (e) => e.matches && video.pause());
   }
 </script>

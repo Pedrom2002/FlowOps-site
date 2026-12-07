@@ -115,6 +115,8 @@ function initHero() {
   let timer = 0;
   let paused = false;
   let offscreen = false;
+  let chosen = false; // depois de a pessoa escolher um exemplo, o ciclo automático para (a escolha não se desfaz)
+  let focused = false; // com o foco do teclado dentro do hero, nada muda sozinho
 
   const phone = initPhone(stage, scenes);
   const show = (i: number) => {
@@ -129,14 +131,14 @@ function initHero() {
   };
   const schedule = () => {
     window.clearTimeout(timer);
-    if (!motion || paused || offscreen) return;
+    if (!motion || paused || offscreen || chosen || focused) return;
     timer = window.setTimeout(() => {
       show(current + 1);
       schedule();
     }, Math.max(STEP_MS, firstAt - performance.now(), heldUntil - performance.now()));
   };
   const go = (i: number) => {
-    firstAt = 0;
+    chosen = true;
     show(i);
     schedule();
   };
@@ -159,6 +161,14 @@ function initHero() {
     stage.classList.toggle('is-paused', paused);
     btn.setAttribute('aria-pressed', String(paused));
     if (label) label.textContent = paused ? 'Retomar animação' : 'Pausar animação';
+    // O vídeo de fundo (Hero.astro) e o desenho do F (HeroF.astro) param e retomam com o mesmo botão.
+    document.dispatchEvent(new CustomEvent('hero-pause', { detail: paused }));
+    schedule();
+  });
+  stage.addEventListener('focusin', () => { focused = true; schedule(); });
+  stage.addEventListener('focusout', (e) => {
+    if (stage.contains(e.relatedTarget as Node | null)) return;
+    focused = false;
     schedule();
   });
   new IntersectionObserver(([entry]) => {
@@ -614,7 +624,8 @@ function initProblems() {
     tidyTimer = window.setTimeout(() => setBefore(false), MESS_MS);
   };
 
-  const halted = () => paused || offscreen;
+  let focused = false; // foco do teclado dentro da secção: a passagem automática fica em espera
+  const halted = () => paused || offscreen || focused;
   const tick = () => {
     window.clearTimeout(stepTimer);
     root.classList.toggle('is-paused', halted());
@@ -655,7 +666,24 @@ function initProblems() {
     tick();
   };
 
-  items.forEach((b, n) => b.addEventListener('click', () => (motion && !paused ? go(n) : (show(n), play()))));
+  // Escolher um problema para a passagem automática (a escolha não se desfaz); o botão de pausa retoma-a.
+  items.forEach((b, n) =>
+    b.addEventListener('click', () => {
+      if (motion && !paused) setPaused(true);
+      show(n);
+      play();
+    }),
+  );
+  root.addEventListener('focusin', () => {
+    if (focused) return;
+    focused = true;
+    if (!paused) hold();
+  });
+  root.addEventListener('focusout', (e) => {
+    if (root.contains(e.relatedTarget as Node | null)) return;
+    focused = false;
+    if (!paused && !offscreen) tick();
+  });
   modes.forEach((b) =>
     b.addEventListener('click', () => {
       window.clearTimeout(tidyTimer);

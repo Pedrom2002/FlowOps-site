@@ -44,6 +44,12 @@
   .mt-end-node { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--color-amber); color: #fff; }
   .mt-end-label { font-family: var(--font-display); font-size: 1.05rem; font-weight: 750; }
 
+  /* Tablet: o cartão fica ao lado do texto de cada passo, em vez da vista de telemóvel esticada. */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .mt-step { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 21rem); column-gap: 24px; }
+    .mt-step > .mt-obj { grid-column: 3; grid-row: 1; margin-top: 0; }
+    .mt-txt p { max-width: none; }
+  }
   @media (min-width: 1024px) {
     .mt-line { top: calc(var(--oh) + var(--stem) + 21px); right: 3.5rem; bottom: auto; width: auto; height: 2px; }
     .mt-line i { transform-origin: left; scale: var(--lp, 1) 1; }
@@ -118,7 +124,7 @@
   .motion .mt-obj { transition: opacity .5s ease, translate .7s cubic-bezier(.2, .8, .2, 1), box-shadow .3s ease; }
   .motion .mt-pop { transition: opacity .3s ease .6s, scale .4s cubic-bezier(.3, 1.5, .5, 1) .6s; }
   .motion .mt-bar i { transition: scale 1.2s cubic-bezier(.65, 0, .25, 1) .45s; }
-  .motion .mt-pill.is-live::before { animation: mt-pulse 2s ease-in-out infinite; }
+  .motion .mt-pill.is-live::before { animation: mt-pulse 2s ease-in-out 3; }
   @keyframes mt-pulse { 50% { opacity: .25; } }
 
   /* Ponto que percorre a linha enquanto ela se desenha. */

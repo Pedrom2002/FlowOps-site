@@ -174,10 +174,17 @@ import BrandF from '../ui/BrandF.astro';
     function frame(now: number) {
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
-      if (!stage?.classList.contains('is-paused')) clock += dt;
+      const paused = Boolean(stage?.classList.contains('is-paused'));
+      if (!paused) clock += dt;
       draw(clock);
-      raf = visible ? requestAnimationFrame(frame) : 0;
+      // Em pausa, desenha uma vez e para o ciclo (poupa bateria); retoma com o evento do botão de pausa.
+      raf = visible && !paused ? requestAnimationFrame(frame) : 0;
     }
+    document.addEventListener('hero-pause', (e) => {
+      if ((e as CustomEvent<boolean>).detail || !visible || raf) return;
+      last = 0;
+      raf = requestAnimationFrame(frame);
+    });
 
     resize();
     const sizes = new ResizeObserver(() => {

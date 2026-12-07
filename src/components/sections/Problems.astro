@@ -80,11 +80,12 @@ const pos = (p: Piece, i: number) =>
     <SectionHead id="problemas-title" label={head.label} title={head.title} lead={head.lead} />
     <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-14">
       <!-- Lista de problemas: escolher um mostra o respetivo "antes → depois". -->
+      <!-- O nome acessível de cada botão é só o nome curto (aria-labelledby); o problema e a solução ficam por baixo, para quem lê a página. -->
       <div class="pb-list" role="group" aria-label="Escolha um problema">
         {items.map(({ data }, n) => (
-          <button type="button" class:list={['pb-item', n === 0 && 'is-active']} data-pb-item aria-pressed={n === 0 ? 'true' : 'false'} aria-controls="pb-stage">
+          <button type="button" class:list={['pb-item', n === 0 && 'is-active']} data-pb-item aria-pressed={n === 0 ? 'true' : 'false'} aria-controls="pb-stage" aria-labelledby={`pb-short-${n}`}>
             <span class="pb-icon" aria-hidden="true"><Icon name={data.icons[0]} class="size-[19px]" strokeWidth={1.8} /></span>
-            <span class="pb-short">{data.short}</span>
+            <span class="pb-short" id={`pb-short-${n}`}>{data.short}</span>
             <span class="pb-more">
               <span class="pb-more-in">
                 <span class="pb-problem">{data.problem}</span>
@@ -121,8 +122,9 @@ const pos = (p: Piece, i: number) =>
         <div class="pb-foot">
           {items.map(({ data }, n) => (
             <p class="pb-metric" data-pb-metric hidden={n !== 0}>
-              <span class="pb-m pb-m-b"><strong>{data.metric.before.value}</strong><span>{data.metric.before.label}</span></span>
+              <span class="pb-m pb-m-b"><span class="pb-eg">Exemplo · antes</span><strong>{data.metric.before.value}</strong><span>{data.metric.before.label}</span></span>
               <span class="pb-m pb-m-a">
+                <span class="pb-eg">Exemplo · depois</span>
                 <span class="pb-m-row"><strong data-pb-count data-from={data.metric.before.value} data-to={data.metric.after.value}>{data.metric.after.value}</strong><s class="pb-was"><span class="sr-only">antes: </span>{data.metric.before.value}</s></span>
                 <span>{data.metric.after.label}</span>
               </span>
@@ -141,7 +143,6 @@ const pos = (p: Piece, i: number) =>
             </button>
           </div>
         </div>
-        <p class="pb-note">Exemplo ilustrativo</p>
 
         <div class="pb-caption" aria-live="polite">
           {items.map(({ data }, n) => (

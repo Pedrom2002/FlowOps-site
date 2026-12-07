@@ -22,8 +22,6 @@ const squiggles = [
     <div class="cm-intro">
       <SectionHead id="compromissos-title" label={head.label} title={head.title} lead={head.lead} />
     </div>
-    <p class="cm-more">Quer ver como fica numa proposta real? <a href="#contacto" class="tap inline-flex items-center">Falar connosco<Icon name="arrow" class="size-4" /></a></p>
-
     <!-- Os compromissos como um documento. Cada cláusula é um botão que mostra, numa cena ilustrada, o
          compromisso a ser cumprido: no computador, a cena fica à direita da lista; no telemóvel, abre por baixo
          da cláusula. Com movimento, quando a folha aparece, cada cláusula recebe o visto e a primeira cena
@@ -62,5 +60,7 @@ const squiggles = [
         ))}
       </footer>
     </article>
+    <!-- Depois da folha na ordem do teclado; no computador o CSS põe-no ao lado do título (grid-area). -->
+    <p class="cm-more">Quer ver como fica numa proposta real? <a href="#contacto" class="tap inline-flex items-center">Falar connosco<Icon name="arrow" class="size-4" /></a></p>
   </div>
 </section>

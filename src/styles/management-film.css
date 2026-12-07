@@ -88,7 +88,7 @@
   .mf.at-2:not(.at-3) .mf-tr:not(.mf-th) :is(b, em) { visibility: hidden; }
   .mf-imported { justify-self: start; margin-top: .6cqi; padding: .8cqi 2cqi; border-radius: 99px; background: #ddf0ec; color: #0b5c55; font-size: .66em; font-weight: 700; opacity: 0; }
   .mf.at-3 .mf-imported { opacity: 1; }
-  .motion .mf.at-2:not(.at-3) .mf-tr:not(.mf-th) > span { animation: mf-pulse 1.2s ease-in-out infinite; }
+  .motion .mf.at-2:not(.at-3) .mf-tr:not(.mf-th) > span { animation: mf-pulse 1.2s ease-in-out 3; }
   .motion .mf.at-3:not(.at-4) .mf-tr:not(.mf-th) { animation: mf-row-in .45s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(.8s + var(--i) * .34s); }
   .motion .mf.at-3:not(.at-4) .mf-imported { animation: mf-pop .4s cubic-bezier(.2, .9, .3, 1.4) 2.7s both; }
   @keyframes mf-pulse { 50% { opacity: .55; } }

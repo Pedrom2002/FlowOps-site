@@ -12,7 +12,7 @@
   .wf-dots i { width: 1.9cqi; height: 1.9cqi; border-radius: 50%; background: #c9d4d1; }
   .wf-url { position: relative; flex: 1; display: grid; align-items: center; height: 5.4cqi; padding: 0 2.4cqi 0 6cqi; border-radius: 99px; background: #fff; color: #44524f; white-space: nowrap; overflow: hidden; }
   .wf-url > span { grid-area: 1 / 1; transition: opacity .35s; }
-  .wf-url em { margin-right: .6em; font-style: normal; font-weight: 600; color: #8a9692; }
+  .wf-url em { margin-right: .6em; font-style: normal; font-weight: 600; color: #5f6d69; } /* 5,6 : 1 sobre branco */
   .wf-url-new { font-weight: 600; color: var(--color-ink); }
   .wf-lock { position: absolute; left: 2.2cqi; width: 2.8cqi; fill: none; stroke: #12805c; stroke-width: 2.4; transition: opacity .35s, transform .45s cubic-bezier(.2, .9, .3, 1.4); }
   .wf:not(.at-4) .wf-lock { opacity: 0; transform: scale(.4); }
