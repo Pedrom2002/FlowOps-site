@@ -734,11 +734,15 @@ function initServices() {
   const panels = [...root.querySelectorAll<HTMLElement>('[data-sv-panel]')];
   let current = Math.max(0, tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'));
 
+  const counter = root.querySelector<HTMLElement>('[data-sv-index]');
+  const panelsBox = root.querySelector<HTMLElement>('[data-sv-panels]');
+
   const select = (i: number, focus = false) => {
     const next = (i + tabs.length) % tabs.length;
     const tab = tabs[next];
     const panel = panels[next];
     if (!tab || !panel) return;
+    if (counter) counter.textContent = String(next + 1);
     tabs.forEach((t, n) => {
       t.setAttribute('aria-selected', String(n === next));
       t.tabIndex = n === next ? 0 : -1;
@@ -757,6 +761,8 @@ function initServices() {
       bar.scrollTo({ left: tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2, behavior: motion ? 'smooth' : 'auto' });
     }
     if (next !== current && motion) {
+      // O painel entra do lado de onde se veio (também ao deslizar).
+      panel.style.setProperty('--sv-dx', String(Math.sign(next - current)));
       panel.classList.remove('sv-enter');
       void panel.offsetWidth;
       panel.classList.add('sv-enter');
@@ -765,6 +771,22 @@ function initServices() {
   };
 
   tabs.forEach((t, n) => t.addEventListener('click', () => select(n)));
+  root.querySelector('[data-sv-prev]')?.addEventListener('click', () => select(current - 1));
+  root.querySelector('[data-sv-next]')?.addEventListener('click', () => select(current + 1));
+  // Deslizar lateral no painel (toque ou caneta) troca de serviço. Com touch-action: pan-y, o browser fica com o scroll
+  // vertical e cancela o gesto (pointercancel); só um arrasto claramente horizontal chega ao pointerup.
+  if (panelsBox) {
+    let sx = 0, sy = 0, pid = -1;
+    panelsBox.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; sx = e.clientX; sy = e.clientY; pid = e.pointerId; });
+    panelsBox.addEventListener('pointerup', (e) => {
+      if (e.pointerId !== pid) return;
+      pid = -1;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      select(current + (dx < 0 ? 1 : -1));
+    });
+    panelsBox.addEventListener('pointercancel', () => { pid = -1; });
+  }
   tabs[0]?.parentElement?.addEventListener('keydown', (e) => {
     const keys: Record<string, number> = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: tabs.length - 1 };
     if (!(e.key in keys)) return;

@@ -250,12 +250,23 @@
 
   /* --- serviços --- */
   /* Separadores e painel de cada serviço (initServices em scripts/motion.ts). */
-  .sv-tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid #c9d8d4; overflow-x: auto; scrollbar-width: none; }
-  .sv-tabs::-webkit-scrollbar { display: none; }
-  .sv-tab { flex: none; min-height: 48px; padding: 0 14px; margin-bottom: -1px; border-bottom: 3px solid transparent; color: var(--color-muted); font-weight: 600; white-space: nowrap; cursor: pointer; transition: color .2s, border-color .2s; }
-  .sv-tab:hover { color: var(--color-ink); }
-  .sv-tab[aria-selected="true"] { color: var(--color-ink); border-color: var(--color-brand); }
-  .sv-tab:focus-visible { outline-offset: -4px; }
+  /* Chips de serviço (com ícone): quebram de linha em vez de cortar; o ativo fica escuro como os filtros dos Exemplos. */
+  .sv-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .sv-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 12px; border: 1px solid #c9d8d4; border-radius: 999px; background: #fff; color: var(--color-ink); font-size: .92rem; font-weight: 600; cursor: pointer; transition: background-color .2s, border-color .2s, color .2s; }
+  .sv-tab svg { color: var(--color-brand); transition: color .2s; }
+  .sv-tab:hover { border-color: var(--color-brand); }
+  .sv-tab[aria-selected="true"] { border-color: var(--color-ink); background: var(--color-ink); color: #fff; }
+  .sv-tab[aria-selected="true"] svg { color: var(--color-aqua); }
+  .sv-tab:focus-visible { outline-offset: 2px; }
+  @media (max-width: 399px) { .sv-tab { gap: 6px; padding: 0 12px 0 10px; font-size: .88rem; } }
+  /* Deslizar lateral troca de serviço (initServices); o scroll vertical continua a ser do browser. */
+  .sv-panels { touch-action: pan-y; }
+  /* Setas e contador por baixo do painel, só em ecrãs sem espaço para ver todos os chips de uma vez. */
+  .sv-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; }
+  .sv-nav-btn { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #c9d8d4; border-radius: 50%; background: #fff; color: var(--color-ink); cursor: pointer; transition: border-color .2s, color .2s; }
+  .sv-nav-btn:hover { border-color: var(--color-brand); color: var(--color-brand); }
+  .sv-nav-count { min-width: 5ch; text-align: center; color: var(--color-muted); font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media (min-width: 1024px) { .sv-nav { display: none; } }
   .sv-panel { display: grid; gap: 0; overflow: hidden; border: 1px solid var(--color-line); border-radius: 20px; background: #fff; }
   .sv-panel:focus-visible { outline-offset: 3px; }
   .sv-stage { display: grid; place-items: center; padding: 20px; background: var(--color-soft); }
@@ -266,8 +277,9 @@
   .sv-steps li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; counter-increment: sv; }
   .sv-steps li::before { content: counter(sv); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-soft); color: var(--color-brand-strong); font-weight: 700; font-size: 0.85rem; }
   .sv-example { border-radius: 10px; background: var(--color-soft); padding: 10px 14px; font-size: 0.92rem; }
-  .sv-panel.sv-enter { animation: sv-enter .3s ease both; }
-  @keyframes sv-enter { from { opacity: 0; transform: translateY(6px); } }
+  /* Entrada do painel: vem do lado de onde se veio (--sv-dx: -1, 0 ou 1, posto pelo script). */
+  .sv-panel.sv-enter { animation: sv-enter .32s ease both; }
+  @keyframes sv-enter { from { opacity: 0; transform: translate(calc(var(--sv-dx, 0) * 28px), 4px); } }
   @media (max-width: 399px) { .sv-stage { padding: 16px 12px; } }
   @media (min-width: 900px) {
     .sv-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
@@ -286,6 +298,19 @@
   .cs-lscreen { height: 200px; overflow: hidden; background: #fff; color: var(--color-ink); border-radius: 6px 6px 0 0; }
   .cs-base { height: 10px; margin: 0 -5%; background: #9db5af; border-radius: 0 0 10px 10px; }
   .cs-scroll { display: grid; gap: 8px; padding: 14px 12px; font-size: 0.72rem; line-height: 1.35; transition: transform .5s ease; }
+  @media (max-width: 639px) {
+    .cs-stage { height: 220px; }
+    .cs-phone { margin-top: 20px; }
+    .cs-laptop { margin-top: 26px; }
+  }
+  /* "Ver solução e resultado": fechado no telemóvel; a partir de 768 px o script abre e o botão desaparece. */
+  .cs-summary { display: flex; align-items: center; gap: 6px; min-height: 44px; color: var(--color-brand); font-size: .95rem; font-weight: 600; list-style: none; cursor: pointer; }
+  .cs-summary::-webkit-details-marker { display: none; }
+  .cs-chev { transform: rotate(90deg); transition: transform .2s; }
+  .cs-details[open] .cs-chev { transform: rotate(-90deg); }
+  .cs-s-open, .cs-details[open] .cs-s-closed { display: none; }
+  .cs-details[open] .cs-s-open { display: inline; }
+  @media (min-width: 768px) { .cs-details[open] > .cs-summary { display: none; } }
   .cs-lap-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
   .cs-lap-title { font-family: var(--font-display); font-size: 0.95rem; line-height: 1.2; }
   .cs-pick, .cs-pick-btn { transition: background-color .3s ease .15s, color .3s ease .15s, border-color .3s ease .15s; }
@@ -312,7 +337,8 @@
 
   /* --- marca de água do F nas secções --- */
   .wm-f { position: absolute; z-index: 0; top: 50%; right: -140px; height: 135%; width: auto; aspect-ratio: 610 / 545; transform: translateY(-50%); pointer-events: none; }
-  @media (max-width: 700px) { .wm-f { right: -45%; height: 90%; } }
+  /* No telemóvel a marca de água aparecia em blocos cortados: fica só a partir de 701 px. */
+  @media (max-width: 700px) { .wm-f { display: none; } }
 
   @media (prefers-reduced-motion: reduce) {
     .sv-panel.sv-enter { animation: none; }
