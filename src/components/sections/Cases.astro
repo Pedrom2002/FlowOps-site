@@ -2,10 +2,14 @@
 import SectionHead from '../ui/SectionHead.astro';
 import Icon from '../ui/Icon.astro';
 import CaseMockup from '../mockups/CaseMockup.astro';
-import { getSection, getOrdered } from '../../lib/site';
+import { brand, getSection, getOrdered, getSettings, whatsappHref, isExternal } from '../../lib/site';
 
 const head = await getSection('cases');
 const cases = await getOrdered('cases');
+const s = await getSettings();
+// "Quero algo assim": abre o WhatsApp com o exemplo já identificado (sem número, leva ao formulário).
+const askHref = (title: string) => whatsappHref(s.contacts.whatsapp, `Olá! Vi o exemplo "${title}" no site da ${brand.name} e tenho um problema parecido.`);
+const ext = (href: string) => (isExternal(href) ? { target: '_blank', rel: 'noopener' } : {});
 const filters = [
   { id: 'todos', label: 'Todos' },
   { id: 'website', label: 'Website' },
@@ -55,15 +59,29 @@ const tagLabel = Object.fromEntries(filters.map((f) => [f.id, f.label]));
             <ul class="flex flex-wrap gap-1.5 pt-1.5" aria-label="Tipo de projeto">
               {data.tags.map((t) => <li class="rounded-md bg-[#f1f4f3] px-2 py-0.5 text-[0.74rem] font-semibold text-muted">{tagLabel[t]}</li>)}
             </ul>
-            {data.demoUrl && (
-              <a class="inline-flex min-h-11 items-center gap-1.5 justify-self-start font-semibold text-brand no-underline" href={data.demoUrl} target="_blank" rel="noopener">
-                Ver demonstração<span class="sr-only"> de {data.title} (abre noutra janela)</span><Icon name="external" class="size-4" />
+            <div class="flex flex-wrap gap-x-5">
+              <a class="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand no-underline" href={askHref(data.title)} {...ext(askHref(data.title))}>
+                Quero algo assim<span class="sr-only"> como {data.title}{isExternal(askHref(data.title)) && ' (abre o WhatsApp noutra janela)'}</span><Icon name="arrow" class="size-4" />
               </a>
-            )}
+              {data.demoUrl && (
+                <a class="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand no-underline" href={data.demoUrl} target="_blank" rel="noopener">
+                  Ver demonstração<span class="sr-only"> de {data.title} (abre noutra janela)</span><Icon name="external" class="size-4" />
+                </a>
+              )}
+            </div>
           </article>
         </li>
       ))}
     </ul>
+
+    <!-- Próximo passo no fim dos exemplos: é aqui que o visitante pensa "isto é como o meu negócio". -->
+    <div class="reveal mt-8 grid gap-4 rounded-[14px] border border-line bg-white p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
+      <div>
+        <h3 class="text-[1.15rem]">Tem um problema parecido?</h3>
+        <p class="mt-1 text-muted">Contamos-lhe como o resolveríamos no seu caso, sem custo e sem compromisso.</p>
+      </div>
+      <a href="#contacto" class="btn btn-primary shrink-0">Falar connosco</a>
+    </div>
   </div>
 </section>
 
