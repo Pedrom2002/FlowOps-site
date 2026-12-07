@@ -4,8 +4,8 @@ Site da FlowOps, marca comercial de Lourenço Couto e Pedro Marques (trabalhador
 
 ## Stack
 - Astro + Tailwind CSS + TypeScript (versões fixas no `package.json`).
-- Site estático. A única rota de servidor é `POST /api/contact`, num Worker da Cloudflare (Resend + Turnstile + honeypot + limite de pedidos).
-- Alojamento: Cloudflare.
+- Site estático. A única rota de servidor é `POST /api/contact`, numa função de servidor na Vercel (adaptador `@astrojs/vercel`): Resend + Turnstile da Cloudflare + honeypot + limite de pedidos (por instância, não partilhado).
+- Alojamento: Vercel, a partir do repositório no GitHub. O domínio final ainda não está ligado (ver `A-CONFIRMAR.md`).
 
 ## Comandos
 - `npm run dev`: servidor local.
@@ -32,7 +32,7 @@ Site da FlowOps, marca comercial de Lourenço Couto e Pedro Marques (trabalhador
 - Mobile-first. Verificar em 320, 375, 768, 1024, 1280, 1440 e 1920 px.
 - Paleta: verde principal `#0F766E`. Âmbar `#F59E0B` só em pormenores; nunca texto branco sobre âmbar.
 - Performance: Lighthouse mobile igual ou superior a 95. Sem bibliotecas de animação pesadas; preferir CSS e SVG.
-- Segurança: segredos apenas no `.env` local e no painel do Worker. CSP restrita: qualquer domínio novo tem de ser acrescentado de propósito e justificado.
+- Segurança: segredos apenas no `.env` local e nas variáveis de ambiente do projeto na Vercel. CSP restrita: qualquer domínio novo tem de ser acrescentado de propósito e justificado.
 - RGPD: analytics sem cookies; qualquer dado novo recolhido tem de constar da Política de Privacidade.
 - Dependências: só versões publicadas há pelo menos duas semanas.
 
