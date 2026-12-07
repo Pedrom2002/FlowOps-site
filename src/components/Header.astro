@@ -7,6 +7,7 @@ interface Props { minimal?: boolean }
 const { minimal = false } = Astro.props;
 const base = minimal ? '/' : '';
 const nav = [
+  { href: `${base}#servicos`, label: 'Serviços' },
   { href: `${base}#metodo`, label: 'Como funciona' },
   { href: `${base}#casos`, label: 'Exemplos' },
   { href: `${base}#sobre`, label: 'Sobre nós' },
@@ -14,19 +15,21 @@ const nav = [
 ];
 ---
 <header class="on-dark sticky top-0 z-40 border-b border-white/10 bg-ink pt-[env(safe-area-inset-top)] text-white" data-header>
-  <div class="container-site flex h-[72px] items-center justify-between gap-4 [@media(max-height:500px)]:h-14">
+  <!-- Altura mínima (não fixa) e links sem quebra: com letra grande no browser, o cabeçalho cresce em vez de cortar. -->
+  <div class="container-site flex min-h-[72px] flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1 [@media(max-height:500px)]:min-h-14">
     <a href="/" class="tap shrink-0 rounded-md" aria-label={`${brand.name}, página inicial`}>
       <Logo variant="dark" class="h-8 w-auto sm:h-9" />
     </a>
 
     <nav aria-label="Principal" class="hidden lg:block">
-      <ul class="flex items-center gap-5 text-[0.95rem] font-medium lg:gap-7">
-        {nav.map((item) => <li><a href={item.href} class="tap text-white no-underline hover:text-aqua">{item.label}</a></li>)}
+      <ul class="flex items-center gap-5 text-[0.95rem] font-medium xl:gap-7">
+        {nav.map((item) => <li><a href={item.href} class="tap whitespace-nowrap text-white no-underline hover:text-aqua">{item.label}</a></li>)}
       </ul>
     </nav>
 
     <div class="flex items-center gap-2">
-      <a href={`${base}#contacto`} class="btn btn-primary hidden min-h-11 px-5 text-[0.95rem] sm:inline-flex">Falar connosco</a>
+      <!-- O botão de contacto fica sempre à vista, também no telemóvel (o cabeçalho é fixo): mais curto abaixo de sm. -->
+      <a href={`${base}#contacto`} class="btn btn-primary min-h-11 px-3.5 text-[0.9rem] whitespace-nowrap sm:px-5 sm:text-[0.95rem]"><span class="sm:hidden">Contacto</span><span class="hidden sm:inline">Falar connosco</span></a>
       <button
         type="button"
         class="grid size-11 place-items-center rounded-[10px] border border-white/25 lg:hidden"
