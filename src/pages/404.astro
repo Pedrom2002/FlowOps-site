@@ -1,10 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandF from '../components/ui/BrandF.astro';
 ---
 <BaseLayout title="Página não encontrada" minimal noindex>
-  <section class="container-site grid max-w-[640px] justify-items-start gap-5 py-24">
+  <section class="container-site grid max-w-[640px] justify-items-start gap-5 py-20 md:py-24">
+    <!-- Cena: o F com uma lupa à procura (scenes.css). Decorativa. -->
+    <div class="nf-scene" aria-hidden="true">
+      <BrandF class="nf-f" />
+      <svg class="nf-glass" viewBox="0 0 64 64" focusable="false">
+        <circle cx="26" cy="26" r="17" fill="rgb(255 255 255 / .5)" stroke="var(--color-ink)" stroke-width="4" />
+        <path d="M39 39l17 17" stroke="var(--color-ink)" stroke-width="6" stroke-linecap="round" />
+      </svg>
+    </div>
     <p class="eyebrow">Erro 404</p>
-    <h1 class="text-[clamp(2rem,4vw,2.75rem)]">Esta página não existe.</h1>
+    <h1 class="text-[clamp(2rem,4vw,2.75rem)]">Procurámos, mas esta página não existe.</h1>
     <p class="text-muted">O link pode estar desatualizado. Volte à página inicial ou fale connosco.</p>
     <div class="flex flex-wrap gap-3">
       <a href="/" class="btn btn-primary">Voltar ao início</a>

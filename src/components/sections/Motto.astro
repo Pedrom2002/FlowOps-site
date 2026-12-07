@@ -1,10 +1,37 @@
 ---
 import { getSection } from '../../lib/site';
 const motto = await getSection('motto');
+// Cena do lema: papéis e post-its espalhados arrumam-se sozinhos numa lista digital (uma vez, ao aparecer).
+// Cada linha começa fora do cartão (--sx, --sy, --sr) e termina no seu lugar; sem movimento vê-se logo a lista arrumada.
+const rows = [
+  { post: false, sx: -74, sy: -16, sr: -14, w: 52, w2: 30 },
+  { post: true, sx: 66, sy: 26, sr: 10, w: 40, w2: 24 },
+  { post: false, sx: -66, sy: 54, sr: 7, w: 58, w2: 34 },
+  { post: true, sx: 60, sy: -34, sr: -9, w: 46, w2: 20 },
+];
 ---
-<div class="on-dark bg-ink py-14 text-center text-white">
-  <div class="container-site">
-    <p class="reveal font-display text-[clamp(1.6rem,4vw,2.4rem)] leading-[1.15] font-extrabold tracking-[-0.025em] text-balance after:mx-auto after:mt-5 after:block after:h-1 after:w-14 after:rounded after:bg-amber">
+<div class="on-dark bg-ink py-14 text-white">
+  <div class="container-site reveal grid justify-items-center gap-8 text-center md:grid-cols-[auto_auto] md:items-center md:justify-center md:gap-12 md:text-left">
+    <svg class="lm-scene" viewBox="0 0 260 170" aria-hidden="true" focusable="false">
+      <rect x="62" y="14" width="136" height="142" rx="12" fill="rgb(255 255 255 / .07)" stroke="rgb(255 255 255 / .22)" />
+      <rect x="76" y="26" width="46" height="7" rx="3.5" fill="rgb(255 255 255 / .55)" />
+      <circle cx="184" cy="29.5" r="3.5" fill="var(--color-aqua)" />
+      {rows.map((r, i) => {
+        const y = 44 + i * 26;
+        return (
+          <g class:list={['lm-row', r.post && 'post']} style={`--i:${i};--sx:${r.sx}px;--sy:${r.sy}px;--sr:${r.sr}deg`}>
+            <rect class="lm-paper" x="76" y={y} width="108" height="20" rx="6" />
+            <rect class="lm-line" x="100" y={y + 6} width={r.w} height="4" rx="2" />
+            <rect class="lm-line" x="100" y={y + 12} width={r.w2} height="3" rx="1.5" />
+            <g class="lm-tick">
+              <circle cx="88" cy={y + 10} r="6" fill="var(--color-amber)" />
+              <path d={`M85 ${y + 10}l2.2 2.2 4-4.2`} fill="none" stroke="#0f1f1c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+          </g>
+        );
+      })}
+    </svg>
+    <p class="font-display text-[clamp(1.6rem,4vw,2.4rem)] leading-[1.15] font-extrabold tracking-[-0.025em] text-balance after:mx-auto after:mt-5 after:block after:h-1 after:w-14 after:rounded after:bg-amber md:after:mx-0">
       {motto.title}
     </p>
   </div>

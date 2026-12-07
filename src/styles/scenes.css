@@ -1,0 +1,35 @@
+/* Cenas pequenas em SVG: o lema (Motto.astro) e a página 404. Estado base = estado final. */
+@layer components {
+  /* --- Lema: papéis que se arrumam numa lista --- */
+  .lm-scene { width: min(100%, 280px); height: auto; overflow: visible; }
+  .lm-row { transform-box: fill-box; transform-origin: center; }
+  .lm-paper { fill: rgb(255 255 255 / .1); --pf: #fff; }
+  .lm-row.post .lm-paper { --pf: #fde68a; }
+  .lm-line { fill: rgb(255 255 255 / .72); }
+  /* Com movimento: antes de aparecer, cada linha está espalhada e parece um papel (ou post-it); ao entrar no ecrã
+     (classe .in, posta por initReveal) desliza para o lugar, fica uma linha do ecrã e recebe o visto. */
+  .motion .reveal:not(.in) .lm-row { transform: translate(var(--sx), var(--sy)) rotate(var(--sr)); animation: lm-settle 0s linear 4s forwards; }
+  .motion .reveal:not(.in) .lm-paper { fill: var(--pf); }
+  .motion .reveal:not(.in) .lm-line { fill: #9db5af; }
+  .motion .reveal:not(.in) .lm-tick { opacity: 0; }
+  .motion .reveal.in .lm-row { animation: lm-settle .9s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.3s + var(--i) * .22s); }
+  .motion .reveal.in .lm-paper { animation: lm-paper .5s ease both; animation-delay: calc(.85s + var(--i) * .22s); }
+  .motion .reveal.in .lm-line { animation: lm-line .5s ease both; animation-delay: calc(.85s + var(--i) * .22s); }
+  .motion .reveal.in .lm-tick { transform-box: fill-box; transform-origin: center; animation: lm-tick .35s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(1.15s + var(--i) * .22s); }
+  @keyframes lm-settle { from { transform: translate(var(--sx), var(--sy)) rotate(var(--sr)); } to { transform: none; } }
+  @keyframes lm-paper { from { fill: var(--pf); } to { fill: rgb(255 255 255 / .1); } }
+  @keyframes lm-line { from { fill: #9db5af; } to { fill: rgb(255 255 255 / .72); } }
+  @keyframes lm-tick { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+
+  /* --- 404: o F "à procura", com uma lupa a percorrer o símbolo (3 voltas e para) --- */
+  .nf-scene { position: relative; width: 176px; }
+  .nf-f { display: block; width: 100%; height: auto; color: var(--color-brand); opacity: .16; }
+  .nf-glass { position: absolute; left: 14px; top: 10px; width: 60px; height: 60px; }
+  .motion .nf-glass { animation: nf-search 4.5s ease-in-out 3; }
+  @keyframes nf-search {
+    0%, 100% { transform: none; }
+    28% { transform: translate(74px, 6px) rotate(-8deg); }
+    55% { transform: translate(46px, 66px) rotate(4deg); }
+    80% { transform: translate(-4px, 58px) rotate(-3deg); }
+  }
+}
