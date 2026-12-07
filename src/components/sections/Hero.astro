@@ -2,7 +2,7 @@
 import Icon from '../ui/Icon.astro';
 import HeroPhone from '../mockups/HeroPhone.astro';
 import WhatsAppIcon from '../ui/WhatsAppIcon.astro';
-import { getSection, getSettings, whatsappHref, bookingHref, isExternal } from '../../lib/site';
+import { getSection, getSettings, whatsappHref, bookingHref, hasBooking, isExternal } from '../../lib/site';
 
 const hero = await getSection('hero');
 const s = await getSettings();
@@ -37,9 +37,14 @@ const ext = (href: string) => (isExternal(href) ? { target: '_blank', rel: 'noop
         {hero.title} <span class="text-aqua">{hero.titleAccent}</span>
       </h1>
       <p class="max-w-[54ch] text-[1.15rem] text-on-dark">{hero.lead}</p>
-      <div class="flex flex-wrap gap-3">
-        <a href={wa} class="btn btn-primary w-full sm:w-auto" {...ext(wa)}><WhatsAppIcon />Falar no WhatsApp</a>
-        <a href={booking} class="btn w-full border-white/55 text-white hover:border-aqua hover:text-aqua sm:w-auto" {...ext(booking)}>Marcar uma conversa</a>
+      <div class="grid gap-3">
+        <div class="flex flex-wrap gap-3">
+          <a href={wa} class="btn btn-primary w-full sm:w-auto" {...ext(wa)}><WhatsAppIcon />Falar no WhatsApp{isExternal(wa) && <span class="sr-only"> (abre o WhatsApp noutra janela)</span>}</a>
+          {hasBooking
+            ? <a href={booking} class="btn w-full border-white/55 text-white hover:border-aqua hover:text-aqua sm:w-auto" {...ext(booking)}>Marcar uma conversa</a>
+            : <a href="#casos" class="btn w-full border-white/55 text-white hover:border-aqua hover:text-aqua sm:w-auto">Ver exemplos</a>}
+        </div>
+        <p class="text-[0.92rem] text-on-dark">A primeira conversa é sem custo e sem compromisso.</p>
       </div>
       {hero.highlights && (
         <ul class="flex flex-wrap gap-x-6 gap-y-2.5 border-t border-[#2a3f3b] pt-5 text-[0.92rem]">

@@ -46,5 +46,8 @@ export function bookingHref(number: string, message: string) {
   return PUBLIC_BOOKING_URL || whatsappHref(number, message);
 }
 
+/** Há plataforma de marcações? Sem ela, o botão "Marcar uma conversa" seria um duplicado do WhatsApp e não aparece. */
+export const hasBooking = Boolean(PUBLIC_BOOKING_URL);
+
 export const isExternal = (href: string) => /^https?:\/\//.test(href);
 export const showPricing = PUBLIC_SHOW_PRICING;
