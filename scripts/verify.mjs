@@ -160,11 +160,13 @@ async function runForm(engineName, label, contextOptions) {
   await form.scrollIntoViewIfNeeded();
   await page.locator('[data-submit]').click();
   const empty = await page.evaluate(() => ({
+    required: document.querySelectorAll('[data-contact-form] [required]').length,
     invalid: document.querySelectorAll('[data-contact-form] [aria-invalid="true"]').length,
     shown: [...document.querySelectorAll('[data-error-for]')].filter((p) => !p.classList.contains('hidden')).length,
     focus: document.activeElement?.id,
   }));
-  if (empty.invalid < 5 || empty.shown < 5) issues.push(`envio vazio: ${empty.invalid} campos marcados, ${empty.shown} mensagens (esperado 5)`);
+  // Só os campos obrigatórios ficam marcados (o "Negócio" é opcional).
+  if (empty.invalid < empty.required || empty.shown < empty.required) issues.push(`envio vazio: ${empty.invalid} campos marcados, ${empty.shown} mensagens (esperado ${empty.required})`);
   if (empty.focus !== 'c-nome') issues.push(`envio vazio: o foco foi para "${empty.focus}" em vez do primeiro campo`);
   await page.fill('#c-nome', 'Ana Teste');
   await page.fill('#c-negocio', 'Negócio de Teste');

@@ -9,7 +9,7 @@ const text = (min: number, max: number, message: string) =>
 
 export const contactSchema = z.object({
   nome: text(2, 100, 'Indique o seu nome.'),
-  negocio: text(2, 120, 'Indique o nome do negócio.'),
+  negocio: z.string().trim().max(120, { error: 'Máximo de 120 caracteres.' }).default(''),
   telemovel: z
     .string({ error: 'Indique um número de telemóvel válido.' })
     .trim()
@@ -43,12 +43,12 @@ const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 export function buildEmail(d: ContactData) {
-  const subject = `Novo contacto pelo site: ${d.negocio}`.slice(0, 150);
+  const subject = `Novo contacto pelo site: ${d.negocio || d.nome}`.slice(0, 150);
   const textBody = [
     `Novo pedido de contacto pelo site da ${BRAND_NAME}.`,
     '',
     `Nome: ${d.nome}`,
-    `Negócio: ${d.negocio}`,
+    `Negócio: ${d.negocio || 'não indicado'}`,
     `Telemóvel: ${d.telemovel}`,
     '',
     'Mensagem:',
@@ -59,7 +59,7 @@ export function buildEmail(d: ContactData) {
   const row = (k: string, v: string) => `<tr><td style="padding:4px 12px 4px 0;color:#4B5B57">${k}</td><td style="padding:4px 0"><strong>${escapeHtml(v)}</strong></td></tr>`;
   const html = `<div style="font-family:Arial,sans-serif;color:#0F1F1C;line-height:1.5">
 <p>Novo pedido de contacto pelo site da ${BRAND_NAME}.</p>
-<table>${row('Nome', d.nome)}${row('Negócio', d.negocio)}${row('Telemóvel', d.telemovel)}</table>
+<table>${row('Nome', d.nome)}${row('Negócio', d.negocio || 'não indicado')}${row('Telemóvel', d.telemovel)}</table>
 <p style="margin-top:16px;color:#4B5B57">Mensagem:</p>
 <p style="white-space:pre-wrap">${escapeHtml(d.mensagem)}</p>
 <p style="color:#4B5B57;font-size:13px">Consentimento RGPD: aceite.</p></div>`;

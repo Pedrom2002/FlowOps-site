@@ -3,7 +3,7 @@ import WhatsAppIcon from '../ui/WhatsAppIcon.astro';
 import BrandF from '../ui/BrandF.astro';
 import Icon from '../ui/Icon.astro';
 import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
-import { getSection, getSettings, whatsappHref, bookingHref, isExternal } from '../../lib/site';
+import { getSection, getSettings, whatsappHref, bookingHref, hasBooking, isExternal } from '../../lib/site';
 
 const head = await getSection('contact');
 const s = await getSettings();
@@ -12,13 +12,20 @@ const booking = bookingHref(s.contacts.whatsapp, s.whatsappMessage);
 const ext = (href: string) => (isExternal(href) ? { target: '_blank', rel: 'noopener' } : {});
 const field = 'min-h-12 w-full rounded-lg border border-[#9db5af] bg-white px-3.5 text-ink focus:border-brand aria-invalid:border-[#b42318]';
 const turnstileKey = PUBLIC_TURNSTILE_SITE_KEY;
-type Field = { name: string; label: string; type: 'text' | 'tel' | 'textarea'; autocomplete?: string; inputmode?: 'tel'; minlength: number; maxlength: number };
-const fields: Field[] = [
-  { name: 'nome', label: 'Nome', type: 'text', autocomplete: 'name', minlength: 2, maxlength: 100 },
-  { name: 'negocio', label: 'Negócio', type: 'text', autocomplete: 'organization', minlength: 2, maxlength: 120 },
-  { name: 'telemovel', label: 'Telemóvel', type: 'tel', autocomplete: 'tel', inputmode: 'tel', minlength: 9, maxlength: 20 },
-  { name: 'mensagem', label: 'Mensagem', type: 'textarea', minlength: 10, maxlength: 2000 },
+// Só promessas que já estão no site (resposta em até 1 dia útil, diagnóstico sem custo, proposta por escrito).
+const next = [
+  'Respondemos em até 1 dia útil, pessoalmente.',
+  'Marcamos uma conversa de diagnóstico, sem custo e sem compromisso.',
+  'Recebe uma proposta por escrito, com preço e prazo fechados.',
 ];
+type Field = { name: string; label: string; type: 'text' | 'tel' | 'textarea'; autocomplete?: string; inputmode?: 'tel'; minlength?: number; maxlength: number; required: boolean; hint?: string };
+const fields: Field[] = [
+  { name: 'nome', label: 'Nome', type: 'text', autocomplete: 'name', minlength: 2, maxlength: 100, required: true },
+  { name: 'negocio', label: 'Negócio (opcional)', type: 'text', autocomplete: 'organization', maxlength: 120, required: false },
+  { name: 'telemovel', label: 'Telemóvel', type: 'tel', autocomplete: 'tel', inputmode: 'tel', minlength: 9, maxlength: 20, required: true, hint: 'Ex.: 912 345 678' },
+  { name: 'mensagem', label: 'Mensagem', type: 'textarea', minlength: 10, maxlength: 2000, required: true, hint: 'Conte em poucas palavras o que lhe faz perder tempo. Ex.: "Passo as encomendas do WhatsApp para o Excel à mão."' },
+];
+const describedBy = (f: Field) => [f.hint && `c-${f.name}-dica`, `c-${f.name}-erro`].filter(Boolean).join(' ');
 ---
 <section class="section on-dark relative overflow-hidden bg-brand text-white" id="contacto" aria-labelledby="contacto-title">
   <BrandF class="wm-f text-white opacity-[0.06]" />
@@ -28,8 +35,14 @@ const fields: Field[] = [
       <h2 id="contacto-title" class="text-[clamp(1.7rem,3.6vw,2.35rem)] text-white">{head.title}</h2>
       <p>{head.lead}</p>
       <div class="flex flex-wrap gap-3">
-        <a href={wa} class="btn w-full bg-white text-brand hover:bg-soft hover:text-brand-strong sm:w-auto" {...ext(wa)}><WhatsAppIcon />Falar no WhatsApp</a>
-        <a href={booking} class="btn w-full border-white text-white hover:bg-white/10 sm:w-auto" {...ext(booking)}>Marcar uma conversa</a>
+        <a href={wa} class="btn w-full bg-white text-brand hover:bg-soft hover:text-brand-strong sm:w-auto" {...ext(wa)}><WhatsAppIcon />Falar no WhatsApp{isExternal(wa) && <span class="sr-only"> (abre o WhatsApp noutra janela)</span>}</a>
+        {hasBooking && <a href={booking} class="btn w-full border-white text-white hover:bg-white/10 sm:w-auto" {...ext(booking)}>Marcar uma conversa</a>}
+      </div>
+      <div class="grid gap-3 border-t border-white/20 pt-5">
+        <h3 class="text-[1rem] text-white">O que acontece a seguir</h3>
+        <ol class="grid gap-2.5 text-[0.95rem]">
+          {next.map((t, i) => <li class="flex items-start gap-3"><span class="grid size-7 shrink-0 place-items-center rounded-full bg-white/15 text-[0.8rem] font-bold" aria-hidden="true">{i + 1}</span><span class="pt-0.5">{t}</span></li>)}
+        </ol>
       </div>
       <ul class="grid gap-1.5 text-[0.95rem]">
         <li>Email: {s.contacts.email ? <a class="tap font-semibold text-white" href={`mailto:${s.contacts.email}`}>{s.contacts.email}</a> : <span class="placeholder-confirm">A CONFIRMAR</span>}</li>
@@ -47,9 +60,10 @@ const fields: Field[] = [
         {fields.map((f) => (
           <div class="grid gap-1.5">
             <label for={`c-${f.name}`} class="text-[0.95rem] font-semibold">{f.label}</label>
+            {f.hint && <p id={`c-${f.name}-dica`} class="-mt-1 text-[0.85rem] text-muted">{f.hint}</p>}
             {f.type === 'textarea'
-              ? <textarea id={`c-${f.name}`} name={f.name} rows="4" required minlength={f.minlength} maxlength={f.maxlength} class={`${field} py-2.5`} aria-describedby={`c-${f.name}-erro`}></textarea>
-              : <input id={`c-${f.name}`} name={f.name} type={f.type} autocomplete={f.autocomplete} inputmode={f.inputmode} required minlength={f.minlength} maxlength={f.maxlength} class={field} aria-describedby={`c-${f.name}-erro`} />}
+              ? <textarea id={`c-${f.name}`} name={f.name} rows="4" required={f.required} minlength={f.minlength} maxlength={f.maxlength} class={`${field} py-2.5`} aria-describedby={describedBy(f)}></textarea>
+              : <input id={`c-${f.name}`} name={f.name} type={f.type} autocomplete={f.autocomplete} inputmode={f.inputmode} required={f.required} minlength={f.minlength} maxlength={f.maxlength} class={field} aria-describedby={describedBy(f)} />}
             <p id={`c-${f.name}-erro`} class="hidden text-[0.88rem] font-medium text-[#9f1c13]" data-error-for={f.name}></p>
           </div>
         ))}
@@ -67,12 +81,13 @@ const fields: Field[] = [
         </div>
         {turnstileKey && <div class="min-h-0" data-turnstile data-sitekey={turnstileKey}></div>}
         <button type="submit" class="btn btn-primary disabled:cursor-wait disabled:opacity-70" data-submit>Enviar mensagem</button>
+        <p class="text-center text-[0.88rem] text-muted">Respondemos em até 1 dia útil.</p>
       </form>
 
       <div class="hidden gap-4" tabindex="-1" data-form-success>
         <span class="grid size-12 place-items-center rounded-full bg-brand text-white"><Icon name="ok" class="size-6" strokeWidth={2.6} /></span>
         <h3 class="text-[1.25rem]">Obrigado. Recebemos a sua mensagem.</h3>
-        <p class="text-muted">Vamos ler o seu pedido e responder pessoalmente, normalmente até 1 dia útil.</p>
+        <p class="text-muted">Vamos ler o seu pedido e responder pessoalmente, em até 1 dia útil.</p>
       </div>
     </div>
   </div>
@@ -90,7 +105,7 @@ const fields: Field[] = [
   const ts = form?.querySelector<HTMLElement>('[data-turnstile]');
   const messages: Record<string, string> = {
     nome: 'Indique o seu nome.',
-    negocio: 'Indique o nome do negócio.',
+    negocio: 'Máximo de 120 caracteres.',
     telemovel: 'Indique um número de telemóvel válido.',
     mensagem: 'Escreva uma mensagem com pelo menos 10 caracteres.',
     consentimento: 'É preciso aceitar a Política de Privacidade para lhe podermos responder.',
