@@ -4,9 +4,9 @@
     "order": 1,
     "short": "Tarefas manuais",
     "icons": [
+      "clock",
       "paper",
-      "paper",
-      "clock"
+      "paper"
     ],
     "problem": "Tarefas manuais e repetitivas que ocupam horas todas as semanas.",
     "solution": "Automatizamos o que se repete.",

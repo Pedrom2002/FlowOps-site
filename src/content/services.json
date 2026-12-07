@@ -32,7 +32,7 @@
     "order": 3,
     "title": "Sistemas de gestão à medida",
     "text": "Clientes, pedidos, stock e agenda num só sistema, simples de usar.",
-    "example": "painel de reparações da Oficina Nortecar.",
+    "example": "painel de reparações da Oficina Nortecar (projeto de demonstração).",
     "preview": "dashboard",
     "about": "um sistema de gestão",
     "steps": [
@@ -60,7 +60,7 @@
     "order": 5,
     "title": "Integrações",
     "text": "Ligamos as ferramentas que o negócio já utiliza.",
-    "example": "marcações do website da Clínica Vértice a entrar diretamente na agenda.",
+    "example": "marcações do website da Clínica Vértice (projeto de demonstração) a entrar diretamente na agenda.",
     "preview": "integration",
     "about": "integrações",
     "steps": [

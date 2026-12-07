@@ -311,7 +311,8 @@
   .cs-s-open, .cs-details[open] .cs-s-closed { display: none; }
   .cs-details[open] .cs-s-open { display: inline; }
   @media (min-width: 768px) { .cs-details[open] > .cs-summary { display: none; } }
-  .cs-lap-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
+  .cs-lap-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; align-items: center; }
+  .cs-loaf { width: 100%; max-width: 110px; justify-self: center; }
   .cs-lap-title { font-family: var(--font-display); font-size: 0.95rem; line-height: 1.2; }
   .cs-pick, .cs-pick-btn { transition: background-color .3s ease .15s, color .3s ease .15s, border-color .3s ease .15s; }
   .cs-toast { position: absolute; z-index: 2; left: 50%; top: 12px; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); padding: 8px 12px; background: #fff; border: 1px solid var(--color-line); border-radius: 10px; box-shadow: 0 14px 28px -16px rgb(15 31 28 / .45); font-size: 0.8rem; font-weight: 600; white-space: nowrap; opacity: 0; transform: translate(-50%, -10px); transition: opacity .3s ease, transform .35s ease; }
