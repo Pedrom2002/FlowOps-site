@@ -35,6 +35,8 @@ const section = z.object({
   consent: z.string().optional(),
   // Sobre nós: "Com quem fala é quem faz", os passos de um projeto que os dois acompanham.
   flow: z.object({ title: z.string(), text: z.string(), steps: z.array(z.string()).min(2) }).optional(),
+  // Contacto: o espelho do pedido, o cartão que mostra como a mensagem nos chega enquanto a pessoa escreve.
+  preview: z.object({ title: z.string(), text: z.string() }).optional(),
 });
 
 const home = defineCollection({ loader: file('src/content/home.json'), schema: section });

@@ -1,0 +1,31 @@
+/* Contacto (Contact.astro): o espelho do pedido, um cartão em estilo de notificação, sobre o fundo verde,
+   que se atualiza enquanto a pessoa escreve no formulário. Estado base = estado final. */
+@layer components {
+  .ct-card { display: grid; gap: .65rem; padding: .95rem 1.05rem; border: 1px solid rgb(255 255 255 / .22); border-radius: 14px; background: rgb(255 255 255 / .1); font-size: .92rem; }
+  .ct-head { display: flex; align-items: center; gap: .7rem; }
+  .ct-avatar { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: rgb(255 255 255 / .18); font-family: var(--font-display); font-size: .85rem; font-weight: 700; }
+  .ct-avatar b { display: none; }
+  .ct-card.has-name .ct-avatar b { display: block; }
+  .ct-card.has-name .ct-avatar svg { display: none; }
+  .ct-meta { display: grid; min-width: 0; flex: 1; }
+  .ct-name { font-weight: 700; }
+  .ct-biz { font-size: .82rem; opacity: .85; }
+  .ct-time { flex: none; align-self: start; font-size: .78rem; opacity: .75; }
+  .ct-card.is-sent .ct-time { opacity: 1; font-weight: 600; }
+  .ct-msg { white-space: pre-line; }
+  .ct-tel { display: flex; align-items: center; gap: .4rem; font-size: .85rem; opacity: .9; }
+  .ct-name, .ct-biz, .ct-msg, .ct-tel { margin: 0 -.3rem; padding: 0 .3rem; border-radius: 6px; overflow-wrap: anywhere; }
+  .ct-card .is-empty { font-style: italic; opacity: .7; }
+  .ct-to { display: flex; align-items: center; gap: .55rem; padding-top: .65rem; border-top: 1px solid rgb(255 255 255 / .18); font-size: .82rem; }
+  .ct-to-i { display: flex; }
+  .ct-to-i i { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; margin-right: -.4rem; border: 2px solid var(--color-brand); border-radius: 50%; background: #fff; font-size: .6rem; font-style: normal; font-weight: 700; color: var(--color-brand-strong); }
+  .ct-to-i i:last-child { margin-right: .15rem; }
+
+  /* Movimento: o cartão chega como uma notificação quando a coluna entra no ecrã (classe .in, posta por initReveal);
+     cada linha acende por um instante quando muda. Salvaguarda: sem .in, aparece ao fim de 4 s. */
+  .motion .reveal:not(.in) .ct-card { opacity: 0; translate: 0 -10px; animation: ct-arrive 0s linear 4s forwards; }
+  .motion .reveal.in .ct-card { animation: ct-arrive .55s cubic-bezier(.2, .8, .2, 1) .45s both; }
+  @keyframes ct-arrive { from { opacity: 0; translate: 0 -10px; } to { opacity: 1; translate: 0 0; } }
+  .motion .ct-card .bump { animation: ct-bump .8s ease; }
+  @keyframes ct-bump { from { background: rgb(255 255 255 / .35); } to { background: transparent; } }
+}

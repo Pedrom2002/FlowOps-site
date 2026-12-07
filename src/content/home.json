@@ -67,6 +67,10 @@
     "title": "Conte-nos o que está a travar o seu negócio",
     "lead": "O diagnóstico é sem custo e não obriga a avançar. Respondemos pessoalmente.",
     "formTitle": "Envie-nos uma mensagem",
-    "consent": "Aceito que a {marca} use estes dados para responder ao meu pedido, conforme a Política de Privacidade."
+    "consent": "Aceito que a {marca} use estes dados para responder ao meu pedido, conforme a Política de Privacidade.",
+    "preview": {
+      "title": "O seu pedido, como o vamos ver",
+      "text": "Sem intermediários: a mensagem chega diretamente a quem vai fazer o trabalho."
+    }
   }
 }

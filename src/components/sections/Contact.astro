@@ -3,10 +3,12 @@ import WhatsAppIcon from '../ui/WhatsAppIcon.astro';
 import BrandF from '../ui/BrandF.astro';
 import Icon from '../ui/Icon.astro';
 import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
-import { getSection, getSettings, whatsappHref, bookingHref, hasBooking, isExternal } from '../../lib/site';
+import { getSection, getSettings, getOrdered, whatsappHref, bookingHref, hasBooking, isExternal } from '../../lib/site';
 
 const head = await getSection('contact');
 const s = await getSettings();
+const founders = await getOrdered('founders');
+const firstNames = founders.map(({ data }) => data.name.split(' ')[0]).join(' e ');
 const wa = whatsappHref(s.contacts.whatsapp, s.whatsappMessage);
 const booking = bookingHref(s.contacts.whatsapp, s.whatsappMessage);
 const ext = (href: string) => (isExternal(href) ? { target: '_blank', rel: 'noopener' } : {});
@@ -38,6 +40,30 @@ const describedBy = (f: Field) => [f.hint && `c-${f.name}-dica`, `c-${f.name}-er
         <a href={wa} class="btn w-full bg-white text-brand hover:bg-soft hover:text-brand-strong sm:w-auto" {...ext(wa)}><WhatsAppIcon />Falar no WhatsApp{isExternal(wa) && <span class="sr-only"> (abre o WhatsApp noutra janela)</span>}</a>
         {hasBooking && <a href={booking} class="btn w-full border-white text-white hover:bg-white/10 sm:w-auto" {...ext(booking)}>Marcar uma conversa</a>}
       </div>
+      {head.preview && (
+        <div class="grid gap-3 border-t border-white/20 pt-5">
+          <h3 class="text-[1rem] text-white">{head.preview.title}</h3>
+          <p class="text-[0.95rem]">{head.preview.text}</p>
+          <!-- Espelho do formulário, em estilo de notificação: atualiza-se enquanto a pessoa escreve (ver script abaixo).
+               É decorativo (aria-hidden): o formulário é a fonte e o leitor de ecrã não precisa de ouvir tudo duas vezes. -->
+          <div class="ct-card" aria-hidden="true" data-ct-card>
+            <div class="ct-head">
+              <span class="ct-avatar"><Icon name="user" class="size-5" /><b data-ct-initials></b></span>
+              <div class="ct-meta">
+                <b class="ct-name is-empty" data-ct-name data-empty="O seu nome">O seu nome</b>
+                <span class="ct-biz" data-ct-biz hidden></span>
+              </div>
+              <span class="ct-time" data-ct-time>agora</span>
+            </div>
+            <p class="ct-msg is-empty" data-ct-msg data-empty="A sua mensagem aparece aqui, tal como a vamos ler.">A sua mensagem aparece aqui, tal como a vamos ler.</p>
+            <p class="ct-tel" data-ct-tel hidden><Icon name="phone" class="size-4" /><span data-ct-tel-v></span></p>
+            <div class="ct-to">
+              <span class="ct-to-i">{founders.map(({ data }) => <i>{data.initials}</i>)}</span>
+              <span>Chega a {firstNames}</span>
+            </div>
+          </div>
+        </div>
+      )}
       <div class="grid gap-3 border-t border-white/20 pt-5">
         <h3 class="text-[1rem] text-white">O que acontece a seguir</h3>
         <ol class="grid gap-2.5 text-[0.95rem]">
@@ -182,6 +208,7 @@ const describedBy = (f: Field) => [f.hint && `c-${f.name}-dica`, `c-${f.name}-er
           form.classList.add('hidden');
           success.classList.replace('hidden', 'grid');
           success.focus();
+          markSent();
           return;
         }
         if (json.errors) Object.entries(json.errors).forEach(([k, v]) => setError(k, v));
@@ -202,5 +229,57 @@ const describedBy = (f: Field) => [f.hint && `c-${f.name}-dica`, `c-${f.name}-er
     if (!alertBox) return;
     alertBox.textContent = text;
     alertBox.classList.remove('hidden');
+  }
+
+  // Espelho do pedido (coluna da esquerda): mostra, enquanto a pessoa escreve, como a mensagem nos chega.
+  // Nada sai do browser; é só uma cópia do que está no formulário. Com movimento, cada linha acende quando muda.
+  const card = document.querySelector<HTMLElement>('[data-ct-card]');
+  const motion = document.documentElement.classList.contains('motion');
+  const pick = (sel: string) => card?.querySelector<HTMLElement>(sel) ?? null;
+  const mirrorEls = { name: pick('[data-ct-name]'), biz: pick('[data-ct-biz]'), msg: pick('[data-ct-msg]'), tel: pick('[data-ct-tel]'), telV: pick('[data-ct-tel-v]'), initials: pick('[data-ct-initials]') };
+
+  function bump(el: HTMLElement | null) {
+    if (!el || !motion) return;
+    el.classList.remove('bump');
+    void el.offsetWidth;
+    el.classList.add('bump');
+  }
+  function setLine(el: HTMLElement | null, value: string) {
+    if (!el) return;
+    el.textContent = value || el.dataset.empty || '';
+    el.classList.toggle('is-empty', !value);
+    bump(el);
+  }
+  function setOptional(el: HTMLElement | null, value: string, target = el) {
+    if (!el || !target) return;
+    target.textContent = value;
+    el.hidden = !value;
+    bump(el);
+  }
+  const mirror: Record<string, (v: string) => void> = {
+    nome: (v) => {
+      const parts = v.split(/\s+/).filter(Boolean);
+      const initials = parts.length ? (parts[0]![0]! + (parts.length > 1 ? parts[parts.length - 1]![0]! : '')).toUpperCase() : '';
+      if (mirrorEls.initials) mirrorEls.initials.textContent = initials;
+      card?.classList.toggle('has-name', Boolean(initials));
+      setLine(mirrorEls.name, v);
+    },
+    negocio: (v) => setOptional(mirrorEls.biz, v),
+    telemovel: (v) => setOptional(mirrorEls.tel, v, mirrorEls.telV),
+    mensagem: (v) => setLine(mirrorEls.msg, v.length > 180 ? `${v.slice(0, 177).trimEnd()}…` : v),
+  };
+  if (form && card) {
+    for (const [n, fn] of Object.entries(mirror)) {
+      const input = form.elements.namedItem(n) as HTMLInputElement | null;
+      if (!input) continue;
+      input.addEventListener('input', () => fn(input.value.trim()));
+      // O browser pode repor valores (voltar atrás, recarregar): o espelho começa em sintonia.
+      if (input.value.trim()) fn(input.value.trim());
+    }
+  }
+  function markSent() {
+    const time = pick('[data-ct-time]');
+    if (time) time.textContent = 'enviada';
+    card?.classList.add('is-sent');
   }
 </script>
