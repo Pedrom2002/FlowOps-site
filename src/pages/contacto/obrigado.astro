@@ -1,11 +1,29 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import WhatsAppIcon from '../../components/ui/WhatsAppIcon.astro';
+import { brand, getSettings, whatsappHref } from '../../lib/site';
+// É o momento de maior intenção: diz quem responde e quando, o que acontece a seguir e dá uma via mais rápida.
+const s = await getSettings();
+const who = brand.owners.map((o) => o.name).join(' ou ');
+const wa = s.contacts.whatsapp ? whatsappHref(s.contacts.whatsapp, s.whatsappMessage) : '';
+const next = [
+  'Respondemos em até 1 dia útil.',
+  'Marcamos uma conversa de diagnóstico, sem custo e sem compromisso.',
+  'Recebe uma proposta por escrito, com preço e prazo fechados.',
+];
 ---
 <BaseLayout title="Mensagem enviada" minimal noindex>
-  <section class="container-site grid max-w-[640px] justify-items-start gap-5 py-24">
+  <section class="container-site grid max-w-[640px] justify-items-start gap-6 py-24">
     <p class="eyebrow">Contacto</p>
     <h1 class="text-[clamp(2rem,4vw,2.75rem)]">Obrigado. Recebemos a sua mensagem.</h1>
-    <p class="text-muted">Vamos ler o seu pedido e responder pessoalmente, normalmente até 1 dia útil.</p>
-    <a href="/" class="btn btn-primary">Voltar ao início</a>
+    <p class="text-muted">Quem lhe responde é {who}, em até 1 dia útil.</p>
+    <ol class="grid gap-2.5" aria-label="O que acontece a seguir">
+      {next.map((t, i) => <li class="flex items-start gap-3"><span class="grid size-7 shrink-0 place-items-center rounded-full bg-soft text-[0.8rem] font-bold text-brand-strong" aria-hidden="true">{i + 1}</span><span class="pt-0.5">{t}</span></li>)}
+    </ol>
+    <div class="flex flex-wrap items-center gap-3">
+      {wa && <a href={wa} class="btn btn-primary" target="_blank" rel="noopener"><WhatsAppIcon />Quer adiantar? Fale já no WhatsApp<span class="sr-only"> (abre noutra janela)</span></a>}
+      <a href="/#casos" class="btn btn-ghost">Ver exemplos</a>
+      <a href="/" class="tap px-2 font-semibold text-brand">Voltar ao início</a>
+    </div>
   </section>
 </BaseLayout>
