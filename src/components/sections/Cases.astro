@@ -47,9 +47,16 @@ const tagLabel = Object.fromEntries(filters.map((f) => [f.id, f.label]));
             <p class="-mt-1.5 text-[0.85rem] text-muted">{data.sector}</p>
             <dl class="mt-1.5 grid gap-3">
               <div><dt class="text-[0.74rem] font-semibold tracking-[0.06em] text-brand uppercase">Problema</dt><dd class="mt-0.5 text-[0.95rem]">{data.problem}</dd></div>
-              <div><dt class="text-[0.74rem] font-semibold tracking-[0.06em] text-brand uppercase">Solução</dt><dd class="mt-0.5 text-[0.95rem]">{data.solution}</dd></div>
-              <div><dt class="text-[0.74rem] font-semibold tracking-[0.06em] text-brand uppercase">{data.isDemo ? 'Resultado esperado' : 'Resultado'}</dt><dd class="mt-0.5 text-[0.95rem]">{data.result}</dd></div>
             </dl>
+            <!-- No telemóvel, solução e resultado ficam atrás de "Ver solução e resultado" (os 4 cartões ocupavam ~4000 px).
+                 A partir de 768 px o script abre tudo e esconde o botão. -->
+            <details class="cs-details" data-cs-details>
+              <summary class="cs-summary"><span class="cs-s-closed">Ver solução e resultado</span><span class="cs-s-open">Ver menos</span><Icon name="arrow" class="cs-chev size-4" /></summary>
+              <dl class="grid gap-3 pt-2">
+                <div><dt class="text-[0.74rem] font-semibold tracking-[0.06em] text-brand uppercase">Solução</dt><dd class="mt-0.5 text-[0.95rem]">{data.solution}</dd></div>
+                <div><dt class="text-[0.74rem] font-semibold tracking-[0.06em] text-brand uppercase">{data.isDemo ? 'Resultado esperado' : 'Resultado'}</dt><dd class="mt-0.5 text-[0.95rem]">{data.result}</dd></div>
+              </dl>
+            </details>
             {data.testimonial && (
               <blockquote class="border-l-[3px] border-brand pl-4 text-[0.95rem]">
                 <p>“{data.testimonial.quote}”</p>
@@ -104,10 +111,17 @@ const tagLabel = Object.fromEntries(filters.map((f) => [f.id, f.label]));
     });
   });
 
+  // Solução e resultado: abertos a partir de 768 px (o botão "Ver solução" é só para o telemóvel).
+  const wide = matchMedia('(min-width: 768px)');
+  const details = document.querySelectorAll<HTMLDetailsElement>('[data-cs-details]');
+  const openWide = () => { if (wide.matches) details.forEach((d) => { d.open = true; }); };
+  openWide();
+  wide.addEventListener('change', openWide);
+
   // Toque: em ecrãs sem rato, tocar no cartão mostra o mockup "em ação" (o rato usa :hover, o teclado :focus-within).
   document.querySelectorAll<HTMLElement>('.case-card').forEach((card) => {
     card.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement).closest('a')) return;
+      if ((e.target as HTMLElement).closest('a, summary')) return;
       const on = !card.classList.contains('is-on');
       document.querySelectorAll('.case-card.is-on').forEach((c) => c.classList.remove('is-on'));
       card.classList.toggle('is-on', on);

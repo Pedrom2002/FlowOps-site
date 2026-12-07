@@ -292,6 +292,12 @@
     .pb-short { padding-top: 0; }
     .pb-more { display: none; }
   }
+  /* A 320 px, "Informação espalhada" não cabia na coluna: botão mais compacto. */
+  @media (max-width: 359px) {
+    .pb-item, .pb-item.is-active { gap: 8px; padding: 8px; }
+    .pb-icon { width: 30px; height: 30px; }
+    .pb-short { font-size: .9rem; overflow-wrap: anywhere; }
+  }
   /* Telemóvel: cena mais alta para a letra poder crescer sem as peças se tocarem. */
   @media (max-width: 639px) {
     .pb-stage { --sp: 12px; padding-bottom: 10px; border-radius: 20px; }
