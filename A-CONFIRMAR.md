@@ -29,7 +29,7 @@ O site funciona sem estes pontos e não mostra etiquetas ao público por causa d
 | 1 | **Logótipo novo** | Substituir `public/brand/logo-source.svg` e correr `npm run brand` e `npm run build` | Fica o logótipo atual. Se o nome mudar, passa a bloquear. |
 | 2 | **Instagram e LinkedIn** | `settings.json` → `social` | Não aparecem no rodapé. |
 | 3 | **Umami** (estatísticas) | `PUBLIC_UMAMI_SRC`, `PUBLIC_UMAMI_WEBSITE_ID` | Não se recolhem estatísticas. A Política de Privacidade menciona o Umami: se não o usarem, retirar essa referência. |
-| 4 | **Fotografias dos fundadores** | `src/assets/team/` e `founders.json` → `photo` | Aparecem as iniciais. |
+| 4 | **Fotografias dos fundadores** | Feito: `src/assets/team/` e `founders.json` → `photo`. Para trocar, substituir o ficheiro com o mesmo nome. | Já aparecem as fotos. |
 | 5 | **Plataforma de marcações** | `PUBLIC_BOOKING_URL` | "Marcar uma conversa" abre o WhatsApp. |
 | 6 | **Preços** ("a partir de … €/mês") | `home.json` → `pricing` e `PUBLIC_SHOW_PRICING=true` | A secção fica escondida. |
 | 7 | **Casos reais** | `src/content/cases/` (modelo em `_modelo-caso-real.md.txt`) | Ficam os 4 projetos de demonstração, identificados como tal. |

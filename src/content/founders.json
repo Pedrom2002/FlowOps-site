@@ -6,7 +6,7 @@
     "initials": "LC",
     "role": "Cofundador e programador",
     "bio": "Desenvolve software, websites e apps à medida. Fez um estágio profissional de 6 meses na Unipartner, em Lisboa, a desenvolver software, e concluiu o CTeSP em Desenvolvimento para Dispositivos Móveis no ISTEC. Continua a formação em Engenharia Informática.",
-    "photo": ""
+    "photo": "lourenco-couto.jpg"
   },
   {
     "id": "pedro-marques",
@@ -15,6 +15,6 @@
     "initials": "PM",
     "role": "Cofundador e programador",
     "bio": "Desenvolve software, websites e apps à medida. Estagiou 6 meses na QUIC, em Lisboa, na equipa de desenvolvimento de software, e concluiu o mesmo CTeSP no ISTEC. Continua a formação em Engenharia Informática.",
-    "photo": ""
+    "photo": "pedro-marques.jpg"
   }
 ]
