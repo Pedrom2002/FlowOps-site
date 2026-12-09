@@ -39,17 +39,18 @@
   "about": {
     "label": "Sobre nós",
     "title": "Quem está do outro lado",
-    "lead": "Criámos a {marca} para pôr a formação e a experiência que temos em desenvolvimento de software ao serviço dos negócios locais. Somos de Lisboa e falamos consigo pessoalmente.",
-    "quote": "Somos de Lisboa e gostamos de resolver problemas. O seu tempo é para os seus clientes. A tecnologia fica connosco.",
+    "lead": "Somos o Lourenço e o Pedro, os dois programadores por trás da {marca}. Criámo-la para que pequenos negócios tenham software feito à medida por quem o vai manter depois.",
+    "quote": "",
     "flow": {
       "title": "Com quem fala é quem faz.",
-      "text": "Sem intermediários: os dois acompanham cada projeto do início ao fim.",
+      "text": "Do primeiro contacto ao suporte, fala sempre com um de nós: sem comerciais nem gestores de conta pelo meio.",
       "steps": [
-        "Ouvir o cliente e fazer o diagnóstico",
-        "Desenhar e programar a solução",
-        "Testar, entregar e explicar à equipa",
-        "Dar suporte depois da entrega"
-      ]
+        "Quem o ouve na primeira conversa",
+        "Quem escreve a proposta",
+        "Quem programa e lhe mostra as versões",
+        "Quem atende quando precisar de suporte"
+      ],
+      "end": "Os mesmos dois."
     }
   },
   "pricing": {

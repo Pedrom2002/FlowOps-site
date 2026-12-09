@@ -37,20 +37,33 @@ const firstNames = founders.map(({ data }) => data.name.split(' ')[0]).join(' e 
       })}
     </ul>
 
-    <!-- "Com quem fala é quem faz": os passos de um projeto, com os dois em cada passo. Com movimento, os vistos
-         aparecem um a um quando o bloco entra no ecrã e as iniciais acendem a seguir; tocar ou passar o rato repete. -->
+    <!-- "Com quem fala é quem faz": as duas caras uma vez, os momentos em que o cliente fala connosco e o fecho ("Os mesmos
+         dois."). Com movimento, os vistos aparecem um a um quando o bloco entra no ecrã, depois as fotos ganham o anel
+         e o fecho aparece; tocar ou passar o rato repete. -->
     {head.flow && (
-      <div class="reveal ab-flow" data-ab-flow>
-        <p class="ab-flow-t"><b>{head.flow.title}</b> {head.flow.text}</p>
+      <div class="reveal ab-flow" data-ab-flow style={`--n:${head.flow.steps.length}`}>
+        <div class="ab-flow-head">
+          <div class="ab-faces" aria-hidden="true">
+            {founders.map(({ data }) => {
+              const photo = photoFor(data.photo);
+              return photo ? (
+                <Picture src={photo} formats={['avif', 'webp']} widths={[44, 88, 132]} sizes="44px" alt="" class="ab-face" />
+              ) : (
+                <span class="ab-face ab-face-i">{data.initials}</span>
+              );
+            })}
+          </div>
+          <p class="ab-flow-t"><b>{head.flow.title}</b> {head.flow.text}</p>
+        </div>
         <ol class="ab-steps">
           {head.flow.steps.map((step, i) => (
             <li class="ab-step" style={`--i:${i}`}>
               <span class="ab-tick" aria-hidden="true"><Icon name="ok" class="size-[0.95rem]" strokeWidth={2.8} /></span>
               <span class="ab-step-t">{step}</span>
-              <span class="ab-who" aria-hidden="true">{founders.map(({ data }) => <i>{data.initials}</i>)}</span>
             </li>
           ))}
         </ol>
+        {head.flow.end && <p class="ab-flow-end">{head.flow.end}</p>}
       </div>
     )}
 
