@@ -12,7 +12,7 @@
 import { chromium } from '@playwright/test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { BRAND_NAME, LOCALITY } from '../site.config.mjs';
+import { BRAND_NAME } from '../site.config.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const SOURCE = root + 'public/brand/logo-source.svg';
@@ -192,7 +192,7 @@ await rasterize(maskable, 'public/icon-maskable-512.png', 512);
     <div class="wm">${files['public/brand/mark.svg']}</div>
     <div class="logo">${files['public/brand/logo-horizontal-dark.svg']}</div>
     <h1>${esc(home.hero.title)} <span>${esc(home.hero.titleAccent)}</span></h1>
-    <p>Software, websites e apps à medida · ${LOCALITY.city}</p>
+    <p>Software, websites e apps à medida para pequenos negócios</p>
   </div></body></html>`;
   await mkdir(root + 'public/og', { recursive: true });
   await page.setViewportSize({ width: 1200, height: 630 });

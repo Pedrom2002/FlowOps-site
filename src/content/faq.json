@@ -34,5 +34,11 @@
     "order": 6,
     "question": "Os dados do meu negócio estão seguros?",
     "answer": "Sim. Aplicamos boas práticas de segurança e cumprimos o RGPD desde o início do projeto. Os dados são sempre seus e pode exportá-los quando quiser."
+  },
+  {
+    "id": "localizacao",
+    "order": 7,
+    "question": "Trabalham só em Lisboa?",
+    "answer": "Não. Trabalhamos com negócios de qualquer ponto do país e também fora de Portugal. Estamos em Lisboa, por isso uma reunião presencial é mais fácil aqui, mas a maior parte do trabalho faz-se por vídeo e email."
   }
 ]

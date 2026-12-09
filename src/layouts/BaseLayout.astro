@@ -25,7 +25,7 @@ const {
   noindex = false,
   image = '/og/default.png',
 } = Astro.props;
-const fullTitle = title ? `${title} · ${brand.name}` : `${brand.name} · Software, websites e apps à medida em ${brand.city}`;
+const fullTitle = title ? `${title} · ${brand.name}` : `${brand.name} · Software, websites e apps à medida`;
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
 const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '';
@@ -85,7 +85,7 @@ const analytics = PUBLIC_UMAMI_SRC && PUBLIC_UMAMI_WEBSITE_ID;
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${brand.name}: software, websites e apps à medida em ${brand.city}`} />
+    <meta property="og:image:alt" content={`${brand.name}: software, websites e apps à medida`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
