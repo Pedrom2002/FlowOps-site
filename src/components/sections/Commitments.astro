@@ -11,11 +11,6 @@ const logo = symbol
   .replace(/<title[^>]*>.*?<\/title>/, '')
   .replace(/ width="\d+" height="\d+" role="img" aria-labelledby="t"/, ' class="cm-logo" aria-hidden="true" focusable="false"');
 const items = await getOrdered('commitments');
-// Linha de assinatura: rabiscos genéricos (não são as assinaturas reais), com os nomes dos titulares.
-const squiggles = [
-  'M4 26c10-18 18-22 20-14s-8 16-2 13 12-18 17-15-3 13 4 12 10-11 15-9-2 9 5 8 14-8 22-6',
-  'M4 22c6-12 12-14 13-8s-5 11 0 10 9-14 15-12-1 10 4 10 8-8 13-7 0 7 6 6 12-5 25-4',
-];
 ---
 <section class="section cm-section" id="compromissos" aria-labelledby="compromissos-title">
   <div class="container-site cm-wrap">
@@ -50,15 +45,6 @@ const squiggles = [
           ))}
         </ol>
       </div>
-      <footer class="cm-sign">
-        <span class="cm-sign-l">Assinado por</span>
-        {brand.owners.map((o, i) => (
-          <span class="cm-signer" style={`--i:${i}`}>
-            <svg viewBox="0 0 130 34" aria-hidden="true"><path pathLength="1" d={squiggles[i % squiggles.length]} /></svg>
-            <span>{o.name}</span>
-          </span>
-        ))}
-      </footer>
     </article>
     <!-- Depois da folha na ordem do teclado; no computador o CSS põe-no ao lado do título (grid-area). -->
     <p class="cm-more">Quer ver como fica numa proposta real? <a href="#contacto" class="tap inline-flex items-center">Falar connosco<Icon name="arrow" class="size-4" /></a></p>
