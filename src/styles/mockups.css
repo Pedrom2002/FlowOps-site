@@ -79,8 +79,12 @@
   .mk-scene { position: absolute; inset: 0; display: grid; align-content: start; gap: 12px; padding: 26px 16px 18px; opacity: 0; }
   .mk-scene.is-active { opacity: 1; }
   .mk-scene:not(.is-active) { pointer-events: none; }
-  /* Abaixo de 1024 px o telemóvel ocupa a largura toda e o F só apareceria em fatias dos lados: fica escondido. */
-  @media (max-width: 1023px) { .hero-f { display: none; } }
+  /* Abaixo de 1024 px o telemóvel ocupa quase a largura toda: o F fica centrado e sobe, com a barra de cima
+     inteira à vista por cima do telemóvel (--f-top), para se ler como F e não como fatias dos lados. */
+  @media (max-width: 1023px) {
+    .hero-stage { --f-top: 92px; padding-top: var(--f-top); }
+    .hero-f { left: 50%; top: 0; width: min(100% + 2.5rem, 480px); translate: -50% 0; }
+  }
   .hero-controls { display: grid; justify-items: center; gap: 10px; }
   .hero-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 6px; font-size: 0.82rem; font-weight: 600; color: var(--color-on-dark); }
   .hero-steps button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; border-bottom: 2px solid transparent; cursor: pointer; transition: color .2s, border-color .2s; }
@@ -128,7 +132,7 @@
   .hp-row > span { flex: 1; }
   .hp-row em { font-style: normal; color: #6b7b77; }
   .hp-row svg { width: 12px; height: 12px; color: #a9b7b3; }
-  .hp-row.two span { display: grid; }
+  .hp-row.two > span { display: grid; }
   .hp-row.two b { font-weight: 700; letter-spacing: 0.02em; }
   .hp-row.two small { color: #6b7b77; }
   .hp-row em.ok { color: var(--color-brand); font-weight: 700; }
@@ -176,7 +180,7 @@
 
   /* 3. Gestão. */
   .hp-stats { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; border-radius: 12px; }
-  .hp-stats div { display: grid; padding: 8px 10px; }
+  .hp-stats div { display: grid; align-content: start; padding: 8px 10px; } /* etiquetas à mesma altura, com 1 ou 2 linhas */
   .hp-stats div + div { border-left: 1px solid #e6ecea; }
   .hp-stats b { font-family: var(--font-display); font-weight: 800; font-size: 1.6em; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .hp-stats span { color: #6b7b77; line-height: 1.2; }
@@ -332,6 +336,8 @@
      Sem movimento, o estado "ativo" (is-on) mostra logo o resultado. Com movimento, as peças acontecem por ordem:
      --p é o momento do toque (anel + pressão), --t o da mudança (cs-swap troca .cs-b por .cs-a), --toast a confirmação. */
   .cs-swap { display: inline-grid; justify-items: start; }
+  .mk-btn.cs-swap, .mk-pill.cs-swap, .cs-book { justify-items: center; } /* botões e etiquetas: os dois textos têm larguras diferentes */
+  .mk-class .cs-book span { color: inherit; } /* o texto do botão não herda o cinzento de .mk-class span */
   .cs-swap > * { grid-area: 1 / 1; transition: opacity .25s ease; }
   .cs-swap .cs-a { opacity: 0; }
   .mk-pill.cs-swap, .cs-book { transition: background-color .3s ease, color .3s ease; }

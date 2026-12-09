@@ -191,7 +191,7 @@
   .a-nav .pb-a b { margin-right: auto; color: var(--color-aqua); }
   .pb-piece.a-title:not(.is-b) { padding: 0; border-color: transparent; background: transparent; box-shadow: none; font-family: var(--font-display); font-size: 1.85em; font-weight: 800; letter-spacing: -.025em; line-height: 1.1; }
   .pb-piece.a-btn:not(.is-b) { border-color: var(--color-brand); background: var(--color-brand); color: #fff; font-weight: 650; }
-  .a-btn .pb-a { justify-content: center; }
+  .a-btn .pb-a { justify-content: center; text-align: center; } /* no telemóvel o texto ocupa 2 linhas */
   .pb-piece.a-img:not(.is-b) {
     height: 25cqw;
     border-color: transparent;
@@ -261,7 +261,7 @@
   .pb-modes button:hover { color: var(--color-ink); }
   .pb-modes button[aria-pressed='true'] { background: var(--color-ink); color: #fff; }
   /* Os números são ilustrativos e dizem-no ao lado: etiqueta pequena por cima de cada valor. */
-  .pb-eg { justify-self: start; padding: .1rem .5rem; border: 1px solid var(--color-line); border-radius: 999px; background: #fff; color: var(--color-muted); font-size: .72rem; font-weight: 600; }
+  .pb-m > .pb-eg { justify-self: start; min-height: 0; /* sem as 2 linhas reservadas de .pb-m > span */ padding: .1rem .5rem; border: 1px solid var(--color-line); border-radius: 999px; background: #fff; color: var(--color-muted); font-size: .72rem; font-weight: 600; }
 
   /* --- Chamada para o contacto --- */
   .pb-cta { display: grid; gap: 4px; padding: 18px 16px 0; border-top: 1px solid var(--color-line); color: var(--color-muted); }
@@ -308,6 +308,9 @@
     .pb-foot { flex-direction: column; align-items: stretch; gap: 14px; }
     .pb-controls { align-self: flex-start; }
   }
+  /* Telemóveis estreitos: a letra das cenas encolhe com a caixa (sem o mínimo de 11,5 px), senão o texto quebrava
+     mais linhas e as peças sobrepunham-se e saíam da janela. */
+  @media (max-width: 379px) { .pb-scene { font-size: 3.6cqw; } }
 
   /* --- Controlos: Antes/Depois e pausa --- */
   .pb-controls { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }

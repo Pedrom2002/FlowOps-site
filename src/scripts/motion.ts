@@ -67,7 +67,9 @@ function initFlow() {
   const line = flow?.querySelector<HTMLElement>('.mt-line');
   if (!flow || !line || !motion) return;
   const nodes = [...flow.querySelectorAll<HTMLElement>('[data-flow-node]')];
-  flow.style.setProperty('--lp', '0');
+  // --lp fica na própria linha e não na secção: só ela o usa, e na secção cada fotograma recalculava os estilos de
+  // todos os cartões (pesado no telemóvel).
+  line.style.setProperty('--lp', '0');
   const run = () => {
     // Onde fica cada nó ao longo da linha (horizontal no computador, vertical no telemóvel), de 0 a 1.
     const desk = window.matchMedia('(min-width: 1024px)').matches;
@@ -84,7 +86,7 @@ function initFlow() {
     const frame = (now: number) => {
       const t = Math.min(1, (now - t0) / dur);
       const p = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2; // arranca e trava com suavidade
-      flow.style.setProperty('--lp', p.toFixed(4));
+      line.style.setProperty('--lp', p.toFixed(4));
       nodes.forEach((n, i) => n.classList.toggle('lit', p >= (at[i] ?? 0) - 0.005));
       if (t < 1) return void requestAnimationFrame(frame);
       flow.classList.remove('is-running');
@@ -122,6 +124,8 @@ function initHero() {
   const show = (i: number) => {
     const prev = current;
     current = (i + scenes.length) % scenes.length;
+    // De que lado entra o novo ecrã (motion.css). Conta o i pedido e não o atual: do último para o primeiro é para a frente.
+    stage.style.setProperty('--dir', String(Math.sign(i - prev)));
     if (prev !== current) phone.leave(prev);
     scenes.forEach((s, n) => s.classList.toggle('is-active', n === current));
     steps.forEach((b, n) => {
@@ -375,23 +379,48 @@ function initPhone(stage: HTMLElement, scenes: HTMLElement[]) {
   };
 
   // Deslizar na horizontal muda de exemplo; o clique que vem a seguir ao gesto é ignorado.
+  // Com movimento, o ecrã acompanha o dedo (--drag, com resistência) para o gesto se sentir antes de largar.
   let start: { x: number; y: number; id: number } | null = null;
   let swiped = false;
+  let dragged: HTMLElement | null = null;
+  const endDrag = () => {
+    dragged?.classList.remove('is-drag');
+    dragged?.style.removeProperty('--drag');
+    dragged = null;
+  };
   screen?.addEventListener('pointerdown', (e) => {
     start = { x: e.clientX, y: e.clientY, id: e.pointerId };
     swiped = false;
+  });
+  screen?.addEventListener('pointermove', (e) => {
+    if (!motion || !start || start.id !== e.pointerId) return;
+    const dx = e.clientX - start.x;
+    if (!dragged) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - start.y)) return;
+      dragged = scenes.find((s) => s.classList.contains('is-active')) ?? null;
+      dragged?.classList.add('is-drag');
+      touchCb(); // adia a troca automática enquanto se arrasta
+    }
+    dragged?.style.setProperty('--drag', `${Math.max(-56, Math.min(56, dx * 0.45)).toFixed(1)}px`);
   });
   screen?.addEventListener('pointerup', (e) => {
     if (!start || start.id !== e.pointerId) return;
     const dx = e.clientX - start.x;
     const dy = e.clientY - start.y;
     start = null;
+    endDrag();
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
       swiped = true;
       swipeCb(dx < 0 ? 1 : -1);
     }
   });
-  screen?.addEventListener('pointercancel', () => (start = null));
+  // Com o rato, largar fora do ecrã não dá pointerup aqui: sair conta como desistir do gesto.
+  ['pointercancel', 'pointerleave'].forEach((type) =>
+    screen?.addEventListener(type, () => {
+      start = null;
+      endDrag();
+    }),
+  );
   screen?.addEventListener('click', (e) => {
     if (swiped) {
       swiped = false;

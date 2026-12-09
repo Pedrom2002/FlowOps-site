@@ -13,12 +13,12 @@ const items = await getOrdered('faq');
     <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-12">
       <div class="reveal max-w-[760px] border-t border-line">
         {items.map(({ data }, i) => (
-          <details class="group border-b border-line py-1" open={i === 0}>
+          <details class="fold group border-b border-line py-1" open={i === 0}>
             <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
               <span>{data.question}</span>
               <span class="grid size-7 shrink-0 place-items-center rounded-full border border-[#c9d8d4] text-brand transition-transform group-open:rotate-45" aria-hidden="true">+</span>
             </summary>
-            <p class="max-w-[62ch] pb-4 text-muted">{data.answer}</p>
+            <div class="fold-in"><p class="max-w-[62ch] pb-4 text-muted">{data.answer}</p></div>
           </details>
         ))}
       </div>

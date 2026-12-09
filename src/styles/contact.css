@@ -18,7 +18,7 @@
   .ct-card .is-empty { font-style: italic; opacity: .7; }
   .ct-to { display: flex; align-items: center; gap: .55rem; padding-top: .65rem; border-top: 1px solid rgb(255 255 255 / .18); font-size: .82rem; }
   .ct-to-i { display: flex; }
-  .ct-to-i i { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; margin-right: -.4rem; border: 2px solid var(--color-brand); border-radius: 50%; background: #fff; font-size: .6rem; font-style: normal; font-weight: 700; color: var(--color-brand-strong); }
+  .ct-to-i i { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; margin-right: -.25rem; border: 2px solid var(--color-brand); border-radius: 50%; background: #fff; font-size: .6rem; font-style: normal; font-weight: 700; color: var(--color-brand-strong); }
   .ct-to-i i:last-child { margin-right: .15rem; }
 
   /* Movimento: o cartão chega como uma notificação quando a coluna entra no ecrã (classe .in, posta por initReveal);

@@ -6,8 +6,13 @@
   /* --boot: tempo do ecrã de abertura (logo) no telemóvel; o ciclo só começa depois (ver motion.ts). */
   .motion .hero-stage { --boot: 2.9s; }
   /* Sem cruzamento: o ecrã que sai desaparece primeiro e só depois entra o novo (o texto nunca se sobrepõe). */
-  .motion .mk-scene { transition: opacity .18s ease, translate .18s ease; translate: 0 4px; }
-  .motion .mk-scene.is-active { transition: opacity .3s ease .18s, translate .3s ease .18s; translate: none; }
+  /* O que sai desliza para um lado e o novo entra do outro (--dir: 1 para a frente, -1 para trás, posto por motion.ts). */
+  .motion .mk-scene { transition: opacity .18s ease, translate .22s ease-in; translate: calc(var(--dir, 0) * -26px) 0; }
+  /* Enquanto o dedo arrasta, o ecrã acompanha-o (--drag); ao largar sem trocar, volta ao lugar.
+     "backwards" e não "both": no fim, a animação tem de largar o translate para o arrasto poder atuar. */
+  .motion .mk-scene.is-active { translate: var(--drag, 0px) 0; transition: translate .35s cubic-bezier(.2, .8, .2, 1); animation: hp-scene-in .42s cubic-bezier(.2, .8, .2, 1) .16s backwards; }
+  .motion .mk-scene.is-active.is-drag { transition: none; }
+  @keyframes hp-scene-in { from { opacity: 0; translate: calc(var(--dir, 0) * 34px) 0; } }
   /* Entrada do telemóvel e dos controlos, enquanto o F se forma por trás. */
   .motion .hero-phone { animation: hp-phone-in 1s cubic-bezier(.2, .8, .2, 1) .35s both; }
   .motion .hero-controls { animation: hp-fade-in .6s ease 1.1s both; }
@@ -55,6 +60,23 @@
     animation: reveal-failsafe 0s linear 4s forwards;
   }
   @keyframes reveal-failsafe { to { opacity: 1; transform: none; } }
+
+  /* --- Menu do telemóvel: desce e aparece, em vez de surgir de repente (fechado = classe .hidden, ver Header.astro).
+     Browsers sem @starting-style ou allow-discrete abrem e fecham sem animação. --- */
+  .motion .menu-drop { transition: opacity .22s ease, translate .28s cubic-bezier(.2, .8, .2, 1), display .28s allow-discrete; }
+  .motion .menu-drop.hidden { opacity: 0; translate: 0 -10px; }
+  @starting-style { .motion .menu-drop:not(.hidden) { opacity: 0; translate: 0 -10px; } }
+
+  /* --- Perguntas e "Ver solução": desdobram-se (0fr → 1fr) em vez de saltar. Sem ::details-content abrem logo. --- */
+  @supports selector(::details-content) {
+    .motion .fold::details-content { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .32s cubic-bezier(.2, .8, .2, 1), opacity .25s ease, content-visibility .32s allow-discrete; }
+    .motion .fold[open]::details-content { grid-template-rows: 1fr; opacity: 1; }
+    .motion .fold-in { min-height: 0; overflow: hidden; }
+  }
+
+  /* Botões: cedem um pouco ao toque (no telemóvel não há hover que confirme o gesto). */
+  .motion .btn { transition-property: color, background-color, border-color, scale; }
+  .motion .btn:active { scale: .98; }
 
   /* --- Como trabalhamos: linha desenhada com o scroll --- */
   [data-flow-node] { transition: background-color .3s ease, border-color .3s ease, color .3s ease; }

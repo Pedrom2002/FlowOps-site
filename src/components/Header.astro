@@ -16,9 +16,9 @@ const nav = [
 ---
 <header class="on-dark sticky top-0 z-40 border-b border-white/10 bg-ink pt-[env(safe-area-inset-top)] text-white" data-header>
   <!-- Altura mínima (não fixa) e links sem quebra: com letra grande no browser, o cabeçalho cresce em vez de cortar. -->
-  <div class="container-site flex min-h-[72px] flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1 [@media(max-height:500px)]:min-h-14">
+  <div class="container-site flex min-h-[72px] flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1 max-[359px]:gap-x-1 [@media(max-height:500px)]:min-h-14">
     <a href="/" class="tap shrink-0 rounded-md" aria-label={`${brand.name}, página inicial`}>
-      <Logo variant="dark" class="h-8 w-auto sm:h-9" />
+      <Logo variant="dark" class="h-8 w-auto max-[359px]:h-7 sm:h-9" />
     </a>
 
     <nav aria-label="Principal" class="hidden lg:block">
@@ -43,7 +43,7 @@ const nav = [
     </div>
   </div>
 
-  <nav id="menu-movel" aria-label="Principal (telemóvel)" class="hidden border-t border-white/10 lg:hidden" data-menu>
+  <nav id="menu-movel" aria-label="Principal (telemóvel)" class="menu-drop absolute inset-x-0 top-full hidden max-h-[calc(100dvh-100%)] overflow-y-auto overscroll-contain border-t border-white/10 bg-ink shadow-[0_24px_40px_-20px_rgb(0_0_0/.6)] lg:hidden" data-menu>
     <ul class="container-site grid gap-1 py-4 text-lg font-semibold">
       {nav.map((item) => <li><a href={item.href} class="block rounded-lg px-2 py-3 text-white no-underline hover:bg-white/5" data-menu-link>{item.label}</a></li>)}
       <li class="pt-2"><a href={`${base}#contacto`} class="btn btn-primary w-full" data-menu-link>Falar connosco</a></li>

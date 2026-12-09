@@ -16,6 +16,11 @@ import BrandF from '../ui/BrandF.astro';
   const SETTLE = 2.1; // a partir daqui o F completa-se (preenchimento sólido) e os pontos desaparecem
   const FILL = 0.8; // duração dessa passagem (s)
   const SWEEP = 4.5; // depois, intervalo entre passagens da faixa de luz sobre o F (s)
+  // Telemóvel e tablet (CPU e bateria mais fracas): menos partículas, luz a 30 fps e uma pausa entre passagens,
+  // em que nada é redesenhado.
+  const COMPACT = window.matchMedia('(max-width: 1023px)').matches;
+  const REST = COMPACT ? 5 : 0; // pausa entre passagens (s)
+  const LEVELS = 5; // níveis de transparência das linhas: cada nível é desenhado de uma só vez
 
   const root = document.querySelector<HTMLElement>('[data-hero-f]');
   if (root && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) start(root);
@@ -40,6 +45,8 @@ import BrandF from '../ui/BrandF.astro';
     let W = 0;
     let H = 0;
     let dpr = 1;
+    let sharp = false; // canvas já na resolução final
+    let clock = 0; // relógio próprio: só avança com o hero visível e sem pausa (botão de pausa do hero)
 
     function sample(): P[] {
       const w = 240;
@@ -53,7 +60,7 @@ import BrandF from '../ui/BrandF.astro';
       o.fill(shape);
       const data = o.getImageData(0, 0, w, h).data;
       const out: P[] = [];
-      const step = 8;
+      const step = COMPACT ? 10 : 8;
       for (let y = step / 2; y < h; y += step) {
         for (let x = step / 2; x < w; x += step) {
           const jx = Math.min(w - 1, Math.max(0, Math.round(x + (Math.random() - 0.5) * 5)));
@@ -79,7 +86,10 @@ import BrandF from '../ui/BrandF.astro';
 
     function resize() {
       const box = root.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // No telemóvel, enquanto são só pontos a mexer, metade dos pixels chega (o esforço vai para a fluidez); a
+      // resolução sobe quando o F se começa a completar e os contornos passam a ver-se (ver frame).
+      sharp = !COMPACT || clock >= SETTLE;
+      dpr = Math.min(window.devicePixelRatio || 1, sharp ? 2 : 1.25);
       W = box.width;
       H = box.height;
       canvas!.width = Math.round(W * dpr);
@@ -106,7 +116,7 @@ import BrandF from '../ui/BrandF.astro';
         // Faixa de luz que atravessa o F de tempos a tempos (começa quando o F está completo).
         const since = t - SETTLE - FILL;
         if (since > 0) {
-          const cycle = (since % SWEEP) / SWEEP;
+          const cycle = Math.min(1, (since % (SWEEP + REST)) / SWEEP); // 1 = faixa já fora do F
           const bx = vb.x + (cycle * 1.8 - 0.4) * vb.width;
           const g = c.createLinearGradient(bx - vb.width * 0.15, vb.y, bx + vb.width * 0.15, vb.y + vb.height * 0.3);
           g.addColorStop(0, 'rgba(236,255,251,0)');
@@ -134,8 +144,9 @@ import BrandF from '../ui/BrandF.astro';
       });
 
       // Linhas entre partículas próximas.
-      const maxD = W * 0.07;
+      const maxD = W * (COMPACT ? 0.085 : 0.07); // menos pontos, mais afastados: linhas um pouco mais compridas
       const maxD2 = maxD * maxD;
+      const lines = Array.from({ length: LEVELS }, () => new Path2D());
       c.strokeStyle = color;
       c.lineWidth = 0.8;
       for (let i = 0; i < particles.length; i++) {
@@ -146,13 +157,16 @@ import BrandF from '../ui/BrandF.astro';
           const dy = ys[i] - ys[j];
           const d2 = dx * dx + dy * dy;
           if (d2 > maxD2) continue;
-          c.globalAlpha = (1 - Math.sqrt(d2) / maxD) * 0.45 * Math.min(as[i], as[j]);
-          c.beginPath();
-          c.moveTo(xs[i], ys[i]);
-          c.lineTo(xs[j], ys[j]);
-          c.stroke();
+          const strength = (1 - Math.sqrt(d2) / maxD) * Math.min(as[i], as[j]); // 0 a 1
+          const path = lines[Math.min(LEVELS - 1, Math.floor(strength * LEVELS))];
+          path.moveTo(xs[i], ys[i]);
+          path.lineTo(xs[j], ys[j]);
         }
       }
+      lines.forEach((path, n) => {
+        c.globalAlpha = ((n + 0.5) / LEVELS) * 0.45;
+        c.stroke(path);
+      });
 
       // Pontos (alguns mais claros, a cintilar).
       particles.forEach((p, i) => {
@@ -166,17 +180,28 @@ import BrandF from '../ui/BrandF.astro';
       c.globalAlpha = 1;
     }
 
-    // Relógio próprio: só avança com o hero visível e sem pausa (botão de pausa do hero).
-    let clock = 0;
     let last = 0;
     let visible = true;
     let raf = 0;
+    let resting = false; // em pausa entre passagens da luz, já com o F parado desenhado
+    let odd = false;
+    /** Há algo novo para desenhar neste fotograma? */
+    function stale() {
+      const since = clock - SETTLE - FILL;
+      if (!COMPACT || since <= 0) return true;
+      const rest = since % (SWEEP + REST) >= SWEEP;
+      const same = rest && resting;
+      resting = rest;
+      odd = !odd;
+      return !same && (rest || odd);
+    }
     function frame(now: number) {
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       const paused = Boolean(stage?.classList.contains('is-paused'));
       if (!paused) clock += dt;
-      draw(clock);
+      if (!sharp && clock >= SETTLE) resize();
+      if (stale()) draw(clock);
       // Em pausa, desenha uma vez e para o ciclo (poupa bateria); retoma com o evento do botão de pausa.
       raf = visible && !paused ? requestAnimationFrame(frame) : 0;
     }
@@ -192,13 +217,18 @@ import BrandF from '../ui/BrandF.astro';
       draw(clock);
     });
     sizes.observe(root);
+    // No telemóvel o F fica abaixo do texto: só começa a formar-se quando uma boa parte está à vista, senão a
+    // entrada acontecia com uma nesga no fundo do ecrã e ninguém a via. Depois de começar, basta estar à vista.
+    let begun = false;
+    visible = false;
     const seen = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+      begun ||= entry.intersectionRatio >= 0.35;
+      visible = entry.isIntersecting && begun;
       if (visible && !raf) {
         last = 0;
         raf = requestAnimationFrame(frame);
       }
-    });
+    }, { threshold: [0, 0.35] });
     seen.observe(root);
     root.classList.add('is-live');
   }

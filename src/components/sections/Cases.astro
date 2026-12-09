@@ -50,12 +50,12 @@ const tagLabel = Object.fromEntries(filters.map((f) => [f.id, f.label]));
             </dl>
             <!-- No telemóvel, solução e resultado ficam atrás de "Ver solução e resultado" (os 4 cartões ocupavam ~4000 px).
                  A partir de 768 px o script abre tudo e esconde o botão. -->
-            <details class="cs-details" data-cs-details>
+            <details class="fold cs-details" data-cs-details>
               <summary class="cs-summary"><span class="cs-s-closed">Ver solução e resultado</span><span class="cs-s-open">Ver menos</span><Icon name="arrow" class="cs-chev size-4" /></summary>
-              <dl class="grid gap-3 pt-2">
+              <div class="fold-in"><dl class="grid gap-3 pt-2">
                 <div><dt class="text-[0.74rem] font-semibold tracking-[0.06em] text-brand uppercase">Solução</dt><dd class="mt-0.5 text-[0.95rem]">{data.solution}</dd></div>
                 <div><dt class="text-[0.74rem] font-semibold tracking-[0.06em] text-brand uppercase">{data.isDemo ? 'Resultado esperado' : 'Resultado'}</dt><dd class="mt-0.5 text-[0.95rem]">{data.result}</dd></div>
-              </dl>
+              </dl></div>
             </details>
             {data.testimonial && (
               <blockquote class="border-l-[3px] border-brand pl-4 text-[0.95rem]">
