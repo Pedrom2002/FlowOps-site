@@ -65,6 +65,9 @@ export default function securityHeaders(options = {}) {
           // Atributos de evento (onclick=...) seriam bloqueados pela CSP: falhar o build em vez de partir em produção.
           const handler = /<[a-z][^>]*\son[a-z]+\s*=/i.exec(html.replace(/<script[\s\S]*?<\/script>/gi, ''));
           if (handler) throw new Error(`security-headers: atributo de evento inline em ${file}: ${handler[0].slice(0, 80)}`);
+          // /_image e /_server-islands ficam fechados (ver regras abaixo): falhar se alguma página passar a usá-los.
+          const blocked = /["'(]\/_(image\?|server-islands\/)/.exec(html);
+          if (blocked) throw new Error(`security-headers: ${file} usa ${blocked[0].slice(1)}, que está fechado; rever as regras deste ficheiro.`);
         }
 
         const analytics = [options.analyticsSrc, options.analyticsHost]
@@ -116,6 +119,10 @@ export default function securityHeaders(options = {}) {
           // /_astro/* (ficheiros com hash no nome) já recebe cache longa do adaptador.
           { src: '/brand/(.*)', headers: { 'Cache-Control': 'public, max-age=86400' }, continue: true },
           { src: '/og/(.*)', headers: { 'Cache-Control': 'public, max-age=86400' }, continue: true },
+          // O adaptador encaminha /_image (otimização de imagens a pedido) e /_server-islands para a função, mas o site
+          // não usa nenhuma das duas: as imagens são otimizadas no build. Fechá-las tira superfície de ataque à função
+          // (e o /_image podia ser usado para gastar processamento com redimensionamentos grandes).
+          { src: '^/_(image|server-islands)(/.*)?$', dest: '/404.html', status: 404 },
         ];
 
         // O adaptador da Vercel corre antes (vem primeiro nas integrações) e já escreveu o config.json.
