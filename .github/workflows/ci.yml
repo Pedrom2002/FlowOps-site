@@ -1,0 +1,45 @@
+# Verificação automática em cada push e pull request para o main.
+# Serve de "status check" para a proteção do ramo main (GitHub → Settings → Branches): com ela ligada,
+# nada chega à produção sem passar por aqui.
+# O `npm run verify` (browsers reais) continua a ser corrido localmente antes de cada commit.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Só leitura: este workflow não precisa de escrever no repositório nem de segredos.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Actions fixadas por SHA (uma tag pode ser movida; um SHA não). Versão na nota ao lado.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.x
+          cache: npm
+      - name: Instalar dependências (exatamente as do package-lock.json)
+        run: npm ci
+      - name: Verificação de tipos
+        run: npx astro check
+      - name: Build de produção
+        run: npm run build
+      # Informativo por agora: há alertas em dependências de build do adaptador da Vercel cuja correção ainda
+      # não cumpre a regra das duas semanas (ver A-CONFIRMAR.md). Quando a lista ficar limpa, retirar o
+      # continue-on-error para que um alerta novo bloqueie o merge.
+      - name: Vulnerabilidades conhecidas (dependências de produção)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true

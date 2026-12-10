@@ -1,0 +1,28 @@
+# Atualizações automáticas de dependências, em pull requests (nada é aplicado sem revisão).
+# cooldown: o Dependabot só propõe versões publicadas há pelo menos 14 dias (regra do CLAUDE.md).
+# Os alertas de segurança (Settings → Code security) funcionam à parte e não esperam pelo cooldown:
+# nesses casos, confirmar a data da versão antes de aceitar.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 5
+    groups:
+      menores:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: deps
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    commit-message:
+      prefix: ci
