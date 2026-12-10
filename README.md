@@ -88,11 +88,11 @@ Alvo: as duas últimas versões de Safari (iOS e macOS), Chrome (Android e deskt
 
 `POST /api/contact` (`src/pages/api/contact.ts`, lógica em `src/lib/contact.ts`) corre numa Vercel Function. O resto do site é estático. Por ordem, faz:
 
-1. verificação da origem (só aceita pedidos do próprio site) e do tamanho máximo;
+1. verificação da origem (só aceita pedidos do próprio site; o Astro recusa-os primeiro com `security.checkOrigin`) e do tamanho máximo (20 KB, medido ao ler o corpo e não só pelo `Content-Length`);
 2. honeypot (campo escondido "website": se vier preenchido, responde "ok" e não envia nada);
 3. limite de **5 pedidos por minuto por IP**, em memória (por instância da função);
-4. validação dos campos, com mensagens em português;
-5. Cloudflare Turnstile;
+4. validação dos campos, com mensagens em português; caracteres de controlo e marcas de direção do texto são retirados (nada de quebras de linha no assunto do email);
+5. Cloudflare Turnstile: o token tem de ser válido, da ação `contact` e emitido no próprio site ou no `DOMAIN`;
 6. envio pelo Resend.
 
 Com JavaScript, o formulário mostra os erros junto a cada campo e a confirmação no próprio sítio. Sem JavaScript, faz um POST normal e redireciona para `/contacto/obrigado` ou `/contacto/erro`. O Turnstile, porém, precisa de JavaScript, por isso sem ele o envio é recusado e a página de erro sugere o WhatsApp.
@@ -127,6 +127,9 @@ Fontes do site: Manrope nos títulos e Inter no texto, ambas self-hosted via Fon
 
 - **SEO:** título, descrição e canonical por página; Open Graph e cartão do X/Twitter com `/og/default.png`; schema.org `Organization` (nome comercial, sem dados de sociedade) e `WebSite` na página inicial; `robots.txt` e sitemap gerados a partir da URL canónica; páginas de `/contacto/` e 404 com `noindex` e fora do sitemap.
 - **Cabeçalhos de segurança:** gerados no build por `integrations/security-headers.mjs` nas rotas de `.vercel/output/config.json`. A Content-Security-Policy leva o hash de cada script inline e só permite o Turnstile (`challenges.cloudflare.com`) e, se configurado, o Umami. HSTS de 1 ano com `includeSubDomains` (sem `preload`). Também `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` e `Cross-Origin-Opener-Policy`. O build falha se alguém acrescentar um `onclick=` inline, que a CSP bloquearia.
+- **Superfície do servidor:** só o `/api/contact` corre na função. As rotas `/_image` e `/_server-islands`, que o adaptador cria mas o site não usa, devolvem 404 (o build falha se uma página as passar a usar).
+- **`/.well-known/security.txt`:** gerado automaticamente quando houver `contacts.email` em `settings.json`, com validade de um ano renovada a cada build.
+- **CI e dependências:** `.github/workflows/ci.yml` corre `astro check`, build e `npm audit` em cada push e pull request; `.github/dependabot.yml` propõe atualizações só de versões com pelo menos 14 dias. Para isto proteger de facto a produção, ligar a proteção do ramo `main` no GitHub (ver `A-CONFIRMAR.md`).
 - **Desempenho:** sem frameworks no cliente, CSS único, fontes pré-carregadas, imagens otimizadas no build. Resultados em `docs/lighthouse/resumo.md`.
 
 ## Estrutura
@@ -147,7 +150,8 @@ src/
 site.config.mjs       nome, domínio, URL canónica, titulares, morada
 integrations/         cabeçalhos de segurança (CSP) gerados no build
 public/brand/         logo-source.svg (origem) e ficheiros gerados
-scripts/              build-brand, verify, lighthouse
+scripts/              build-brand, verify, lighthouse, serve-vercel (pré-visualização local, só em 127.0.0.1)
+.github/              CI (verificação em cada push) e Dependabot
 docs/lighthouse/      relatórios Lighthouse
 A-CONFIRMAR.md        o que falta decidir ou preencher antes de publicar
 ```
@@ -164,7 +168,7 @@ O adaptador `@astrojs/vercel` gera `.vercel/output/` (Build Output API): as pág
 
 Pelo Git (recomendado, publica a cada push):
 1. Vercel → **Add New → Project** → importar o repositório (a app da Vercel no GitHub tem de ter acesso a ele). O `vercel.json` já fixa o framework (Astro), o build e a instalação.
-2. Em **Settings → Environment Variables**: `PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_BOOKING_URL`, `PUBLIC_SHOW_PRICING`, `PUBLIC_UMAMI_*`, os segredos `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` e, só nesta fase, `PUBLIC_SITE_URL` com o endereço `*.vercel.app`. `CONTACT_DRY_RUN` = `true` enquanto não houver Resend.
+2. Em **Settings → Environment Variables**: `PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_BOOKING_URL`, `PUBLIC_SHOW_PRICING`, `PUBLIC_UMAMI_*`, os segredos `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` e, só nesta fase, `PUBLIC_SITE_URL` com o endereço `*.vercel.app` que a Vercel atribuir a este projeto (o `flowops-site.vercel.app` pertence a outro site com o mesmo nome; não o usar). `CONTACT_DRY_RUN` = `true` enquanto não houver Resend.
 3. As variáveis `PUBLIC_*` entram no build: depois de as mudar, publicar de novo.
 
 Ou pelo terminal: `npx vercel link`, `npx vercel env add NOME production`, `npx vercel deploy --prod`.
