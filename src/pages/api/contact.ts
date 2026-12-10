@@ -9,6 +9,7 @@ import {
   RESEND_API_KEY,
   TURNSTILE_SECRET_KEY,
 } from 'astro:env/server';
+import { DOMAIN } from '../../../site.config.mjs';
 import { MAX_BODY_BYTES, buildEmail, isHoneypotFilled, memoryRateLimit, validateContact, type FieldErrors } from '../../lib/contact';
 
 export const prerender = false;
@@ -47,17 +48,21 @@ export const POST: APIRoute = async ({ request, url, clientAddress }) => {
     return fail('configuracao');
   }
 
-  // 1. Mesma origem (o browser envia sempre Origin num POST).
+  // 1. Mesma origem (o browser envia sempre Origin num POST). O Astro já recusa pedidos de outra origem
+  //    (security.checkOrigin, declarado no astro.config.mjs); esta verificação fica como segunda barreira.
   const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== url.host) return fail('origem');
+  if (origin && hostOf(origin) !== url.host) return fail('origem');
 
-  // 2. Tamanho.
+  // 2. Tamanho: o Content-Length é só um aviso antecipado; o limite real é aplicado ao ler o corpo,
+  //    porque um pedido "chunked" não traz Content-Length.
   const length = Number(request.headers.get('content-length') ?? 0);
   if (length > MAX_BODY_BYTES) return fail('tamanho');
+  const body = await readBody(request, MAX_BODY_BYTES);
+  if (body === 'grande') return fail('tamanho');
 
   let form: FormData;
   try {
-    form = await request.formData();
+    form = await new Response(body, { headers: { 'content-type': request.headers.get('content-type') ?? '' } }).formData();
   } catch {
     return fail('validacao');
   }
@@ -80,7 +85,7 @@ export const POST: APIRoute = async ({ request, url, clientAddress }) => {
     if (!import.meta.env.DEV) return fail('configuracao');
   } else {
     const token = String(form.get('cf-turnstile-response') ?? '');
-    if (!token || !(await verifyTurnstile(token, TURNSTILE_SECRET_KEY, ip))) return fail('verificacao');
+    if (!token || !(await verifyTurnstile(token, TURNSTILE_SECRET_KEY, ip, url.hostname))) return fail('verificacao');
   }
 
   // 7. Envio (ou simulação).
@@ -114,15 +119,62 @@ export const ALL: APIRoute = () => new Response('Método não permitido.', { sta
 
 const noStore = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 
-async function verifyTurnstile(token: string, secret: string, ip: string) {
+/** Host de um cabeçalho Origin; null se não for um URL (ex.: "null", enviado por iframes isolados). */
+function hostOf(origin: string) {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return null;
+  }
+}
+
+/** Lê o corpo até `max` bytes. Acima disso para de ler e devolve 'grande'. */
+async function readBody(request: Request, max: number): Promise<Uint8Array<ArrayBuffer> | 'grande'> {
+  if (!request.body) return new Uint8Array();
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => {});
+      return 'grande';
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(size);
+  let offset = 0;
+  for (const c of chunks) {
+    out.set(c, offset);
+    offset += c.byteLength;
+  }
+  return out;
+}
+
+// O widget é desenhado com action 'contact' (ver Contact.astro). Um token só vale se foi emitido para esta
+// ação e num destes endereços: impede reaproveitar tokens obtidos noutra página ou noutro site com a mesma chave.
+const TURNSTILE_ACTION = 'contact';
+const allowedHostnames = (requestHost: string) => new Set([requestHost, DOMAIN, `www.${DOMAIN}`]);
+
+async function verifyTurnstile(token: string, secret: string, ip: string, requestHost: string) {
   try {
     const body = new FormData();
     body.append('secret', secret);
     body.append('response', token);
     if (ip !== 'desconhecido') body.append('remoteip', ip);
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body, signal: AbortSignal.timeout(6000) });
-    const data = (await res.json()) as { success?: boolean };
-    return data.success === true;
+    const data = (await res.json()) as { success?: boolean; hostname?: string; action?: string; 'error-codes'?: string[] };
+    if (data.success !== true) return false;
+    // As chaves de teste da Cloudflare respondem com um hostname e uma ação fictícios: só se verificam com chaves reais
+    // (em produção as chaves de teste já são recusadas no passo 0).
+    if (TEST_SECRET.test(secret)) return true;
+    if (data.action !== TURNSTILE_ACTION || !data.hostname || !allowedHostnames(requestHost).has(data.hostname)) {
+      console.error('[contacto] token Turnstile de outra origem', { hostname: data.hostname, action: data.action });
+      return false;
+    }
+    return true;
   } catch (e) {
     console.error('[contacto] erro na verificação Turnstile', e);
     return false;

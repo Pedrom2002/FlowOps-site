@@ -4,18 +4,26 @@ import { BRAND_NAME } from '../../site.config.mjs';
 
 export const MAX_BODY_BYTES = 20_000;
 
-const text = (min: number, max: number, message: string) =>
-  z.string({ error: message }).trim().min(min, { error: message }).max(max, { error: `Máximo de ${max} caracteres.` });
+// Caracteres invisíveis que não fazem sentido num formulário: controlo (quebras de linha, NUL, ESC…) e marcas de
+// direção do texto (podem disfarçar o que se lê, ex.: U+202E). Nos campos de uma linha (que vão para o assunto do
+// email) trocam-se por um espaço; na mensagem mantêm-se só as quebras de linha e as tabulações.
+const BIDI = String.raw`\u202A-\u202E\u2066-\u2069`;
+const oneLine = (s: string) => s.replace(new RegExp(`[\\p{Cc}${BIDI}]+`, 'gu'), ' ').replace(/ {2,}/g, ' ');
+const multiLine = (s: string) =>
+  s.replace(/\r\n?/g, '\n').replace(new RegExp(`[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F-\\u009F${BIDI}]`, 'gu'), '');
+
+const text = (min: number, max: number, message: string, clean = oneLine) =>
+  z.string({ error: message }).transform(clean).pipe(z.string().trim().min(min, { error: message }).max(max, { error: `Máximo de ${max} caracteres.` }));
 
 export const contactSchema = z.object({
   nome: text(2, 100, 'Indique o seu nome.'),
-  negocio: z.string().trim().max(120, { error: 'Máximo de 120 caracteres.' }).default(''),
+  negocio: z.string().transform(oneLine).pipe(z.string().trim().max(120, { error: 'Máximo de 120 caracteres.' })).default(''),
   telemovel: z
     .string({ error: 'Indique um número de telemóvel válido.' })
     .trim()
     .transform((v) => v.replace(/[\s().-]/g, ''))
     .pipe(z.string().regex(/^\+?\d{9,15}$/, { error: 'Indique um número de telemóvel válido.' })),
-  mensagem: text(10, 2000, 'Escreva uma mensagem com pelo menos 10 caracteres.'),
+  mensagem: text(10, 2000, 'Escreva uma mensagem com pelo menos 10 caracteres.', multiLine),
   consentimento: z.literal('on', { error: 'É preciso aceitar a Política de Privacidade para lhe podermos responder.' }),
 });
 

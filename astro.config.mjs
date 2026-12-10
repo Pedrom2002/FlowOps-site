@@ -17,6 +17,9 @@ export default defineConfig({
   build: { format: 'file' },
   // Site estático; só /api/contact corre no servidor (Vercel Functions).
   adapter: vercel(),
+  // Já é o valor por defeito; fica escrito para que uma alteração futura não o desligue sem se dar por isso.
+  // Recusa com 403 os POST de formulário vindos de outra origem (proteção CSRF do /api/contact).
+  security: { checkOrigin: true },
   integrations: [
     sitemap({ filter: (page) => !page.includes('/contacto/') }),
     securityHeaders({ analyticsSrc: env.PUBLIC_UMAMI_SRC, analyticsHost: env.PUBLIC_UMAMI_HOST }),
