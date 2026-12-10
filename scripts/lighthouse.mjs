@@ -26,12 +26,12 @@ let failed = false;
 try {
   await mkdir(out, { recursive: true });
   const flags = { port: chrome.port, output: ['html', 'json'], onlyCategories: categories, logLevel: 'error', locale: 'pt-PT' };
-  await lighthouse(`http://localhost:${port}/`, flags); // aquecimento (descartado)
+  await lighthouse(`http://127.0.0.1:${port}/`, flags); // aquecimento (descartado)
   for (const [mode, config] of [['telemovel', undefined], ['computador', desktopConfig]]) {
     for (const path of PAGES) {
       const runs = [];
       for (let i = 0; i < RUNS; i++) {
-        const r = await lighthouse(`http://localhost:${port}${path}`, flags, config);
+        const r = await lighthouse(`http://127.0.0.1:${port}${path}`, flags, config);
         if (!r) throw new Error(`Lighthouse sem resultado para ${path}`);
         runs.push(r);
       }

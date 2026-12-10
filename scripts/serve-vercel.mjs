@@ -45,7 +45,7 @@ export async function serveVercel(port = 4321) {
 
   const server = createServer(async (req, res) => {
     try {
-      const url = new URL(req.url, `http://localhost:${port}`);
+      const url = new URL(req.url, `http://${req.headers.host ?? `127.0.0.1:${port}`}`);
       const headers = {};
       let status = 200;
       let target = null; // { file } | { fn }
@@ -94,12 +94,14 @@ export async function serveVercel(port = 4321) {
       res.writeHead(500).end('Erro no servidor local');
     }
   });
-  await new Promise((resolve) => server.listen(port, resolve));
+  // Só nesta máquina: sem host, o Node escuta em todas as interfaces e a pré-visualização (com as variáveis do .env)
+  // ficaria acessível a quem estiver na mesma rede (ex.: Wi-Fi público).
+  await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve));
   return server;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT || 4321);
   await serveVercel(port);
-  console.log(`Build da Vercel em http://localhost:${port}/ (Ctrl+C para parar)`);
+  console.log(`Build da Vercel em http://127.0.0.1:${port}/ (Ctrl+C para parar)`);
 }

@@ -40,6 +40,7 @@ const deviceProfiles = [
 ];
 const engines = { chromium, webkit, firefox };
 const skipped = new Set();
+const noShots = new Set();
 
 // Servidor do build: imita a Vercel a partir de .vercel/output/ (ver scripts/serve-vercel.mjs).
 const server = await serveVercel(port);
@@ -93,7 +94,7 @@ async function runMotion(engineName, label, contextOptions) {
   const page = await context.newPage();
   const issues = [];
   page.on('pageerror', (e) => issues.push(`erro JS: ${e.message}`));
-  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle' });
+  await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'networkidle' });
   // O ciclo só corre com o telemóvel visível (fora do ecrã fica em pausa para poupar bateria).
   await page.locator('.hero-phone').scrollIntoViewIfNeeded();
   // O ciclo é gerido em scripts/motion.ts: a 1.ª troca é ao fim de 2,9 s (abertura) + 5 s.
@@ -155,7 +156,7 @@ async function runForm(engineName, label, contextOptions) {
   // Cada teste usa um "IP" próprio, para não esbarrar no limite de 5 pedidos por minuto.
   const ip = `10.9.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
   await page.route('**/api/contact', (route) => route.continue({ headers: { ...route.request().headers(), 'cf-connecting-ip': ip } }));
-  await page.goto(`http://localhost:${port}/#contacto`, { waitUntil: 'networkidle' });
+  await page.goto(`http://127.0.0.1:${port}/#contacto`, { waitUntil: 'networkidle' });
   const form = page.locator('[data-contact-form]');
   await form.scrollIntoViewIfNeeded();
   await page.locator('[data-submit]').click();
@@ -214,7 +215,7 @@ function seoAudit() {
 async function checkSeoFiles() {
   const issues = [];
   const get = async (path) => {
-    const r = await fetch(`http://localhost:${port}${path}`);
+    const r = await fetch(`http://127.0.0.1:${port}${path}`);
     if (!r.ok) issues.push(`${path}: HTTP ${r.status}`);
     return r.ok ? r.text() : '';
   };
@@ -224,7 +225,7 @@ async function checkSeoFiles() {
   if (/contacto\//.test(sitemap)) issues.push('sitemap inclui as páginas /contacto/ (devem ficar de fora)');
   if (!/<loc>[^<]+<\/loc>/.test(sitemap)) issues.push('sitemap sem URLs');
   try { JSON.parse(await get('/site.webmanifest')); } catch { issues.push('site.webmanifest não é JSON válido'); }
-  const og = await fetch(`http://localhost:${port}/og/default.png`);
+  const og = await fetch(`http://127.0.0.1:${port}/og/default.png`);
   if (!og.ok || !(og.headers.get('content-type') ?? '').includes('image/png')) issues.push('/og/default.png em falta');
   report.push({ engine: 'http', label: 'ficheiros SEO', path: '/robots.txt, /sitemap, /site.webmanifest, /og', issues });
   console.log(`${issues.length ? '✗' : '✓'} http     ficheiros SEO${issues.length ? '\n    - ' + issues.join('\n    - ') : ''}`);
@@ -247,8 +248,9 @@ async function run(engineName, label, contextOptions) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   for (const path of PAGES) {
-    const response = await page.goto(`http://localhost:${port}${path}`, { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.ready);
+    const response = await page.goto(`http://127.0.0.1:${port}${path}`, { waitUntil: 'networkidle' });
+    // Esperar pelo estado das fontes e não pela promessa document.fonts.ready, que no WebKit para Windows nunca resolve.
+    await page.waitForFunction(() => document.fonts.status === 'loaded', null, { timeout: 10_000 });
     const issues = await page.evaluate(audit);
     const headers = response?.headers() ?? {};
     for (const h of ['content-security-policy', 'strict-transport-security', 'x-content-type-options', 'referrer-policy']) {
@@ -265,9 +267,17 @@ async function run(engineName, label, contextOptions) {
       await page.keyboard.press('Escape');
     }
     const slug = path === '/' ? 'inicio' : path.replace(/\W+/g, '');
-    if (SHOTS) {
+    if (SHOTS && !noShots.has(engineName)) {
       await mkdir(`screenshots/${engineName}`, { recursive: true });
-      await page.screenshot({ path: `screenshots/${engineName}/${slug}-${label}.png`, fullPage: true });
+      try {
+        await page.screenshot({ path: `screenshots/${engineName}/${slug}-${label}.png`, fullPage: true, timeout: 20_000 });
+      } catch (e) {
+        // O WebKit para Windows nunca dá as fontes por carregadas ao Playwright, e a captura espera por elas.
+        // As verificações continuam; só deixa de haver capturas deste motor nesta execução.
+        if (!String(e).includes('Timeout')) throw e;
+        noShots.add(engineName);
+        console.log(`! ${engineName}: a captura de ecrã não respondeu; as verificações continuam sem capturas deste motor.`);
+      }
     }
     const all = [...new Set([...issues, ...errors.map((e) => `erro JS: ${e}`)])];
     report.push({ engine: engineName, label, path, issues: all });
@@ -300,4 +310,5 @@ await mkdir('screenshots', { recursive: true });
 await writeFile('screenshots/relatorio.json', JSON.stringify(report, null, 2));
 console.log(`\n${report.length - failed.length}/${report.length} combinações sem problemas.`);
 if (skipped.size) console.log(`Não executados: ${[...skipped].join(', ')}.`);
+if (noShots.size) console.log(`Verificados, mas sem capturas de ecrã: ${[...noShots].join(', ')}.`);
 process.exitCode = failed.length || skipped.size ? 1 : 0;
